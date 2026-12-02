@@ -1,0 +1,7 @@
+{
+  "item.reliauified_christmas.snow_globe": "Snow Globe",
+  "relics.description.snow_globe.description": "Snow swirls inside this globe.",
+  "relics.description.snow_globe.ability.snow_cloud": "Snow Cloud",
+  "relics.description.snow_globe.ability.snow_cloud.description": "Right-click to throw the globe. On impact, a snow cloud with a radius of 2 blocks forms for %2$s seconds. The snowfall deals %1$s damage per second and gradually freezes targets.",
+  "relics.description.snow_globe.ability.snow_cloud.experience_source.throw": "+12 relic XP for throwing the globe."
+}

@@ -1,8 +1,59 @@
 package org.mirror.reliauifiedchristmas;
 
+import it.hurts.sskirillss.relics.api.scaling_models.ScalingModel;
+import it.hurts.sskirillss.relics.init.RelicsRegistries;
+import net.minecraft.client.renderer.entity.NoopRenderer;
+import net.minecraft.client.renderer.entity.ThrownItemRenderer;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+import java.util.function.Supplier;
 
 @Mod(ReliauifiedChristmas.MOD_ID)
 public final class ReliauifiedChristmas {
     public static final String MOD_ID = "reliauified_christmas";
+
+    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MOD_ID);
+    private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, MOD_ID);
+    private static final DeferredRegister<ScalingModel> SCALING_MODELS =
+            DeferredRegister.create(RelicsRegistries.SCALING_MODEL_REGISTRY, MOD_ID);
+
+    static final Supplier<SnowGlobeItem> SNOW_GLOBE = ITEMS.register("snow_globe", SnowGlobeItem::new);
+    static final Supplier<ScalingModel> SNOW_GLOBE_DAMAGE =
+            SCALING_MODELS.register("snow_globe_damage", () -> new SnowGlobeCurve(0.137805));
+    static final Supplier<ScalingModel> SNOW_GLOBE_DURATION =
+            SCALING_MODELS.register("snow_globe_duration", () -> new SnowGlobeCurve(0.146927));
+
+    static final Supplier<EntityType<ThrownSnowGlobe>> THROWN_SNOW_GLOBE = ENTITIES.register("thrown_snow_globe",
+            () -> EntityType.Builder.<ThrownSnowGlobe>of(ThrownSnowGlobe::new, MobCategory.MISC)
+                    .sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(4).noSummon()
+                    .build(MOD_ID + ":thrown_snow_globe"));
+
+    static final Supplier<EntityType<SnowCloud>> SNOW_CLOUD = ENTITIES.register("snow_cloud",
+            () -> EntityType.Builder.<SnowCloud>of(SnowCloud::new, MobCategory.MISC)
+                    .sized(0.25F, 0.25F).clientTrackingRange(4).noSummon()
+                    .build(MOD_ID + ":snow_cloud"));
+
+    public ReliauifiedChristmas(IEventBus modBus) {
+        ITEMS.register(modBus);
+        ENTITIES.register(modBus);
+        SCALING_MODELS.register(modBus);
+    }
+
+    @EventBusSubscriber(modid = MOD_ID, value = Dist.CLIENT)
+    public static final class ClientRenderers {
+        @SubscribeEvent
+        public static void register(EntityRenderersEvent.RegisterRenderers event) {
+            event.registerEntityRenderer(THROWN_SNOW_GLOBE.get(), ThrownItemRenderer::new);
+            event.registerEntityRenderer(SNOW_CLOUD.get(), NoopRenderer::new);
+        }
+    }
 }

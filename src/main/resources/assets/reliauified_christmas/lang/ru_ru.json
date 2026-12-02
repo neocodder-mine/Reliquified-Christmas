@@ -1,0 +1,7 @@
+{
+  "item.reliauified_christmas.snow_globe": "Шар со снегом",
+  "relics.description.snow_globe.description": "Внутри этого шара кружится снег.",
+  "relics.description.snow_globe.ability.snow_cloud": "Снежное облако",
+  "relics.description.snow_globe.ability.snow_cloud.description": "Бросьте шар ПКМ. Над местом падения на %2$s сек. появляется снежное облако радиусом 2 блока. Снегопад наносит %1$s ед. урона в секунду и постепенно замораживает цели.",
+  "relics.description.snow_globe.ability.snow_cloud.experience_source.throw": "+12 опыта реликвии за бросок шара."
+}

@@ -2,6 +2,8 @@ package org.mirror.reliauifiedchristmas;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
@@ -33,7 +35,11 @@ final class ThrownSnowGlobe extends ThrowableItemProjectile {
     protected void onHit(HitResult hit) {
         super.onHit(hit);
         if (level() instanceof ServerLevel level) {
-            level.addFreshEntity(new SnowCloud(level, hit.getLocation(), getOwner(), damage, duration));
+            var impact = hit.getLocation();
+            if (hit.getType() == HitResult.Type.BLOCK) {
+                level.playSound(null, impact.x, impact.y, impact.z, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS);
+            }
+            level.addFreshEntity(new SnowCloud(level, impact, getOwner(), damage, duration));
             discard();
         }
     }

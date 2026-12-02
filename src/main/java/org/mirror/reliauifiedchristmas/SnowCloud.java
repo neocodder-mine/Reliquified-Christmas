@@ -1,5 +1,6 @@
 package org.mirror.reliauifiedchristmas;
 
+import it.hurts.sskirillss.relics.utils.TargetingUtils;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -53,7 +54,18 @@ final class SnowCloud extends Entity {
         }
         age++;
 
-        Entity owner = ownerId == null ? null : level.getEntity(ownerId);
+        if (ownerId == null || !(level.getEntity(ownerId) instanceof Player owner)) {
+            return;
+        }
+
+        // Relics stores these choices per player and ability, so use the current settings every tick.
+        var globe = ReliauifiedChristmas.SNOW_GLOBE.get();
+        var ability = globe.getRelicData(owner, globe.getDefaultInstance())
+                .getAbilitiesData().getAbilityData(SnowGlobeItem.ABILITY);
+        if (ability == null) {
+            return;
+        }
+
         AABB snowfall = new AABB(getX() - RADIUS, getY() - HEIGHT - 0.25, getZ() - RADIUS,
                 getX() + RADIUS, getY(), getZ() + RADIUS);
         boolean damageTick = age % TICKS_PER_SECOND == 0;
@@ -63,8 +75,10 @@ final class SnowCloud extends Entity {
             if (!target.isAlive() || target.getUUID().equals(ownerId) || !isUnderCloud(target)) {
                 continue;
             }
-            if (target instanceof Player player && (player.isCreative() || player.isSpectator()
-                    || !(owner instanceof Player thrower) || !thrower.canHarmPlayer(player))) {
+            if (target instanceof Player player && (player.isCreative() || player.isSpectator())) {
+                continue;
+            }
+            if (!TargetingUtils.canHarm(owner, target, ability)) {
                 continue;
             }
             if (target.canFreeze()) {

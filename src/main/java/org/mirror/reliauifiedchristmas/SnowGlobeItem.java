@@ -5,6 +5,8 @@ import it.hurts.sskirillss.relics.api.relics.abilities.AbilitiesTemplate;
 import it.hurts.sskirillss.relics.api.relics.abilities.AbilityTemplate;
 import it.hurts.sskirillss.relics.api.relics.abilities.ExperienceSourcesTemplate;
 import it.hurts.sskirillss.relics.api.relics.abilities.stats.AbilityStatTemplate;
+import it.hurts.sskirillss.relics.api.relics.abilities.targeting.AbilityTargetingTemplate;
+import it.hurts.sskirillss.relics.api.relics.abilities.targeting.SelectorType;
 import it.hurts.sskirillss.relics.api.scaling_models.ScalingModel;
 import it.hurts.sskirillss.relics.init.RelicsRelicContainers;
 import it.hurts.sskirillss.relics.items.relics.base.RelicItem;
@@ -18,7 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 final class SnowGlobeItem extends RelicItem {
-    private static final String ABILITY = "snow_cloud";
+    static final String ABILITY = "snow_cloud";
     private static final String DAMAGE = "damage";
     private static final String DURATION = "duration";
     private static final String THROW = "throw";
@@ -36,6 +38,7 @@ final class SnowGlobeItem extends RelicItem {
                         .ability(AbilityTemplate.builder(ABILITY)
                                 .levelContribution(10)
                                 .levelContributionRankModifier(0.24)
+                                .targeting(AbilityTargetingTemplate.builder(SelectorType.HARMFUL).build())
                                 .stat(stat(DAMAGE, 3, 20, ReliauifiedChristmas.SNOW_GLOBE_DAMAGE.get()))
                                 .stat(stat(DURATION, 5, 30, ReliauifiedChristmas.SNOW_GLOBE_DURATION.get()))
                                 .experienceSources(ExperienceSourcesTemplate.builder().source(THROW).build())

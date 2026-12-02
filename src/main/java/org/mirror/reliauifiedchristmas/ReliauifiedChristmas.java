@@ -27,6 +27,7 @@ public final class ReliauifiedChristmas {
             DeferredRegister.create(RelicsRegistries.SCALING_MODEL_REGISTRY, MOD_ID);
 
     static final Supplier<SnowGlobeItem> SNOW_GLOBE = ITEMS.register("snow_globe", SnowGlobeItem::new);
+    static final Supplier<SantaSackItem> SANTA_SACK = ITEMS.register("santa_sack", SantaSackItem::new);
     static final Supplier<ScalingModel> SNOW_GLOBE_DAMAGE =
             SCALING_MODELS.register("snow_globe_damage", () -> new SnowGlobeCurve(0.137805));
     static final Supplier<ScalingModel> SNOW_GLOBE_DURATION =

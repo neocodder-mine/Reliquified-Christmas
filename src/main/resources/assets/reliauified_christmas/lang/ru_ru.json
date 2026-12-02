@@ -3,5 +3,10 @@
   "relics.description.snow_globe.description": "Внутри этого шара кружится снег.",
   "relics.description.snow_globe.ability.snow_cloud": "Снежное облако",
   "relics.description.snow_globe.ability.snow_cloud.description": "Бросьте шар ПКМ. Над местом падения на %2$s сек. появляется снежное облако радиусом 2 блока. Снегопад наносит %1$s ед. урона в секунду и постепенно замораживает цели.",
-  "relics.description.snow_globe.ability.snow_cloud.experience_source.throw": "+12 опыта реликвии за бросок шара."
+  "relics.description.snow_globe.ability.snow_cloud.experience_source.throw": "+12 опыта реликвии за бросок шара.",
+  "item.reliauified_christmas.santa_sack": "Мешок Санты",
+  "relics.description.santa_sack.description": "В этом мешке всегда найдётся сюрприз.",
+  "relics.description.santa_sack.ability.gift_delivery": "Подарок с сюрпризом",
+  "relics.description.santa_sack.ability.gift_delivery.description": "Наденьте мешок на спину. Раз в %1$s сек. в пустом слоте инвентаря появляется случайный предмет. Если все слоты заняты, рядом появляется случайный враждебный моб.",
+  "relics.description.santa_sack.ability.gift_delivery.experience_source.delivery": "+100 опыта реликвии за появление подарка или моба."
 }

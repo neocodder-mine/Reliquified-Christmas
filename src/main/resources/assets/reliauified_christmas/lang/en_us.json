@@ -3,5 +3,10 @@
   "relics.description.snow_globe.description": "Snow swirls inside this globe.",
   "relics.description.snow_globe.ability.snow_cloud": "Snow Cloud",
   "relics.description.snow_globe.ability.snow_cloud.description": "Right-click to throw the globe. On impact, a snow cloud with a radius of 2 blocks forms for %2$s seconds. The snowfall deals %1$s damage per second and gradually freezes targets.",
-  "relics.description.snow_globe.ability.snow_cloud.experience_source.throw": "+12 relic XP for throwing the globe."
+  "relics.description.snow_globe.ability.snow_cloud.experience_source.throw": "+12 relic XP for throwing the globe.",
+  "item.reliauified_christmas.santa_sack": "Santa's Sack",
+  "relics.description.santa_sack.description": "There is always a surprise inside this sack.",
+  "relics.description.santa_sack.ability.gift_delivery": "Surprise Delivery",
+  "relics.description.santa_sack.ability.gift_delivery.description": "Wear the sack in your Back slot. Every %1$s seconds, a random item appears in an empty inventory slot. If every slot is occupied, a random hostile mob appears nearby.",
+  "relics.description.santa_sack.ability.gift_delivery.experience_source.delivery": "+100 relic XP when a gift or hostile mob appears."
 }

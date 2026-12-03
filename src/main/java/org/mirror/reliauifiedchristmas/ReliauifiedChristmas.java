@@ -33,17 +33,23 @@ public final class ReliauifiedChristmas {
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, MOD_ID);
     static final Supplier<DataComponentType<SledSnowCharge>> SLED_SNOW_CHARGE = DATA_COMPONENTS.registerComponentType(
             "sled_snow_charge", builder -> builder.persistent(SledSnowCharge.CODEC));
+    static final Supplier<DataComponentType<GingerbreadBeltState>> GINGERBREAD_BELT_STATE = DATA_COMPONENTS.registerComponentType(
+            "gingerbread_belt_state", builder -> builder.persistent(GingerbreadBeltState.CODEC));
     private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, MOD_ID);
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
             DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, MOD_ID);
     static final Supplier<AttachmentType<Map<UUID, Long>>> CANDY_HIT_TIMES = ATTACHMENTS.register(
             "candy_hit_times", () -> AttachmentType.<Map<UUID, Long>>builder(() -> new HashMap<>()).build());
+    static final Supplier<AttachmentType<GingerbreadBeltItem.AppliedShield>> GINGERBREAD_SHIELD = ATTACHMENTS.register(
+            "gingerbread_shield", () -> AttachmentType.builder(() -> GingerbreadBeltItem.AppliedShield.EMPTY)
+                    .serialize(GingerbreadBeltItem.AppliedShield.CODEC, shield -> shield.points() > 0).build());
     private static final DeferredRegister<ScalingModel> SCALING_MODELS =
             DeferredRegister.create(RelicsRegistries.SCALING_MODEL_REGISTRY, MOD_ID);
 
     static final Supplier<SnowGlobeItem> SNOW_GLOBE = ITEMS.register("snow_globe", SnowGlobeItem::new);
     static final Supplier<SantaSackItem> SANTA_SACK = ITEMS.register("santa_sack", SantaSackItem::new);
     static final Supplier<ElfBootsItem> ELF_BOOTS = ITEMS.register("elf_boots", ElfBootsItem::new);
+    static final Supplier<GingerbreadBeltItem> GINGERBREAD_BELT = ITEMS.register("gingerbread_belt", GingerbreadBeltItem::new);
     static final Supplier<FestiveCandyItem> FESTIVE_CANDY = ITEMS.register("festive_candy", FestiveCandyItem::new);
     static final Supplier<FestiveSledItem> FESTIVE_SLED = ITEMS.register("festive_sled", FestiveSledItem::new);
     static final Supplier<ScalingModel> SNOW_GLOBE_DAMAGE =

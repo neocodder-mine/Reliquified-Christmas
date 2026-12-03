@@ -13,10 +13,15 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 import java.util.function.Supplier;
 
 @Mod(ReliauifiedChristmas.MOD_ID)
@@ -29,12 +34,17 @@ public final class ReliauifiedChristmas {
     static final Supplier<DataComponentType<SledSnowCharge>> SLED_SNOW_CHARGE = DATA_COMPONENTS.registerComponentType(
             "sled_snow_charge", builder -> builder.persistent(SledSnowCharge.CODEC));
     private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, MOD_ID);
+    private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
+            DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, MOD_ID);
+    static final Supplier<AttachmentType<Map<UUID, Long>>> CANDY_HIT_TIMES = ATTACHMENTS.register(
+            "candy_hit_times", () -> AttachmentType.<Map<UUID, Long>>builder(() -> new HashMap<>()).build());
     private static final DeferredRegister<ScalingModel> SCALING_MODELS =
             DeferredRegister.create(RelicsRegistries.SCALING_MODEL_REGISTRY, MOD_ID);
 
     static final Supplier<SnowGlobeItem> SNOW_GLOBE = ITEMS.register("snow_globe", SnowGlobeItem::new);
     static final Supplier<SantaSackItem> SANTA_SACK = ITEMS.register("santa_sack", SantaSackItem::new);
     static final Supplier<ElfBootsItem> ELF_BOOTS = ITEMS.register("elf_boots", ElfBootsItem::new);
+    static final Supplier<FestiveCandyItem> FESTIVE_CANDY = ITEMS.register("festive_candy", FestiveCandyItem::new);
     static final Supplier<FestiveSledItem> FESTIVE_SLED = ITEMS.register("festive_sled", FestiveSledItem::new);
     static final Supplier<ScalingModel> SNOW_GLOBE_DAMAGE =
             SCALING_MODELS.register("snow_globe_damage", () -> new SnowGlobeCurve(0.137805));
@@ -56,11 +66,17 @@ public final class ReliauifiedChristmas {
                     .sized(1.375F, 0.5F).clientTrackingRange(10).noSummon()
                     .build(MOD_ID + ":festive_sled"));
 
+    static final Supplier<EntityType<FestiveCandyEntity>> FESTIVE_CANDY_ENTITY = ENTITIES.register("festive_candy",
+            () -> EntityType.Builder.<FestiveCandyEntity>of(FestiveCandyEntity::new, MobCategory.MISC)
+                    .sized(5.5F, 5.5F).clientTrackingRange(10).fireImmune().noSummon()
+                    .build(MOD_ID + ":festive_candy"));
+
     public ReliauifiedChristmas(IEventBus modBus) {
         ITEMS.register(modBus);
         DATA_COMPONENTS.register(modBus);
         modBus.addListener(SledControlInput::register);
         ENTITIES.register(modBus);
+        ATTACHMENTS.register(modBus);
         SCALING_MODELS.register(modBus);
     }
 
@@ -71,6 +87,7 @@ public final class ReliauifiedChristmas {
             event.registerEntityRenderer(THROWN_SNOW_GLOBE.get(), ThrownItemRenderer::new);
             event.registerEntityRenderer(SNOW_CLOUD.get(), NoopRenderer::new);
             event.registerEntityRenderer(FESTIVE_SLED_ENTITY.get(), FestiveSledRenderer::new);
+            event.registerEntityRenderer(FESTIVE_CANDY_ENTITY.get(), FestiveCandyRenderer::new);
         }
 
         @SubscribeEvent
@@ -81,6 +98,7 @@ public final class ReliauifiedChristmas {
         @SubscribeEvent
         public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
             event.registerLayerDefinition(FestiveSledRenderer.LAYER, FestiveSledRenderer::createLayer);
+            event.registerLayerDefinition(FestiveCandyRenderer.LAYER, FestiveCandyRenderer::createLayer);
         }
     }
 }

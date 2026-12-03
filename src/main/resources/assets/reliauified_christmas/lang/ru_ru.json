@@ -8,5 +8,9 @@
   "relics.description.santa_sack.description": "В этом мешке всегда найдётся сюрприз.",
   "relics.description.santa_sack.ability.gift_delivery": "Подарок с сюрпризом",
   "relics.description.santa_sack.ability.gift_delivery.description": "Наденьте мешок на спину. Раз в %1$s сек. в пустом слоте инвентаря появляется случайный предмет. Если все слоты заняты, рядом появляется случайный враждебный моб.",
-  "relics.description.santa_sack.ability.gift_delivery.experience_source.delivery": "+100 опыта реликвии за появление подарка или моба."
+  "relics.description.santa_sack.ability.gift_delivery.experience_source.delivery": "+100 опыта реликвии за появление подарка или моба.",
+  "item.reliauified_christmas.festive_sled": "Праздничные сани",
+  "relics.description.festive_sled.description": "Поставьте сани ПКМ на землю и нажмите ПКМ по саням, чтобы сесть. Сани преодолевают ступени высотой до одного блока. Чтобы подобрать пустые сани, нажмите Shift + ПКМ.",
+  "relics.description.festive_sled.ability.ice_trail": "Ледяной след",
+  "relics.description.festive_sled.ability.ice_trail.description": "Во время езды сани замораживают открытые участки воды на своём пути. На льду сани разгоняются и дольше скользят."
 }

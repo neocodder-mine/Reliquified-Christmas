@@ -28,6 +28,7 @@ public final class ReliauifiedChristmas {
 
     static final Supplier<SnowGlobeItem> SNOW_GLOBE = ITEMS.register("snow_globe", SnowGlobeItem::new);
     static final Supplier<SantaSackItem> SANTA_SACK = ITEMS.register("santa_sack", SantaSackItem::new);
+    static final Supplier<FestiveSledItem> FESTIVE_SLED = ITEMS.register("festive_sled", FestiveSledItem::new);
     static final Supplier<ScalingModel> SNOW_GLOBE_DAMAGE =
             SCALING_MODELS.register("snow_globe_damage", () -> new SnowGlobeCurve(0.137805));
     static final Supplier<ScalingModel> SNOW_GLOBE_DURATION =
@@ -43,6 +44,11 @@ public final class ReliauifiedChristmas {
                     .sized(0.25F, 0.25F).clientTrackingRange(4).noSummon()
                     .build(MOD_ID + ":snow_cloud"));
 
+    static final Supplier<EntityType<FestiveSledEntity>> FESTIVE_SLED_ENTITY = ENTITIES.register("festive_sled",
+            () -> EntityType.Builder.<FestiveSledEntity>of(FestiveSledEntity::new, MobCategory.MISC)
+                    .sized(1.375F, 0.5F).clientTrackingRange(10).noSummon()
+                    .build(MOD_ID + ":festive_sled"));
+
     public ReliauifiedChristmas(IEventBus modBus) {
         ITEMS.register(modBus);
         ENTITIES.register(modBus);
@@ -55,6 +61,12 @@ public final class ReliauifiedChristmas {
         public static void register(EntityRenderersEvent.RegisterRenderers event) {
             event.registerEntityRenderer(THROWN_SNOW_GLOBE.get(), ThrownItemRenderer::new);
             event.registerEntityRenderer(SNOW_CLOUD.get(), NoopRenderer::new);
+            event.registerEntityRenderer(FESTIVE_SLED_ENTITY.get(), FestiveSledRenderer::new);
+        }
+
+        @SubscribeEvent
+        public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
+            event.registerLayerDefinition(FestiveSledRenderer.LAYER, FestiveSledRenderer::createLayer);
         }
     }
 }

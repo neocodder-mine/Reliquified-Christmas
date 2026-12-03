@@ -24,25 +24,24 @@ public final class SledBoostHud {
     private static final int FILL_X = 15;
     private static final int TEXTURE_HEIGHT = 18;
 
-    private static FestiveSledEntity lastSled;
-    private static boolean lastRequest;
+    private static SledControlInput lastInput;
 
     @SubscribeEvent
     public static void onTick(ClientTickEvent.Post event) {
         var minecraft = Minecraft.getInstance();
         var sled = riddenSled(minecraft);
         if (sled == null) {
-            lastSled = null;
-            lastRequest = false;
+            lastInput = null;
             return;
         }
 
-        boolean requested = minecraft.screen == null && !minecraft.isPaused()
-                && minecraft.options.keySprint.isDown() && minecraft.options.keyUp.isDown();
-        if (sled != lastSled || requested != lastRequest) {
-            PacketDistributor.sendToServer(new SledBoostInput(sled.getId(), requested));
-            lastSled = sled;
-            lastRequest = requested;
+        boolean controlsActive = minecraft.screen == null && !minecraft.isPaused();
+        boolean boost = controlsActive && minecraft.options.keySprint.isDown() && minecraft.options.keyUp.isDown();
+        boolean ascend = controlsActive && minecraft.options.keyJump.isDown();
+        var input = new SledControlInput(sled.getId(), boost, ascend);
+        if (!input.equals(lastInput)) {
+            PacketDistributor.sendToServer(input);
+            lastInput = input;
         }
     }
 

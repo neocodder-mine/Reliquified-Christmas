@@ -15,6 +15,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 
 final class FestiveSledItem extends RelicItem {
     static final String ABILITY = "ice_trail";
+    static final String FLIGHT = "flight";
     static final String LAND_SPEED = "land_speed";
     static final String ICE_PADDING = "ice_padding";
     static final String RIDE = "ride";
@@ -47,6 +48,7 @@ final class FestiveSledItem extends RelicItem {
                                         .thresholdValue(0.25, 1)
                                         .formatValue(value -> Math.round(value * 100) / 100D)
                                         .build())
+                                .rankModifier(2, FLIGHT)
                                 .experienceSources(ExperienceSourcesTemplate.builder().source(RIDE).build())
                                 .build())
                         .ability(AbilityTemplate.builder(BOOST)

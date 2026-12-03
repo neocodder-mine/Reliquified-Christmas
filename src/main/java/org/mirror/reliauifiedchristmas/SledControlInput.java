@@ -9,28 +9,29 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-record SledBoostInput(int vehicleId, boolean requested) implements CustomPacketPayload {
-    static final Type<SledBoostInput> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(ReliauifiedChristmas.MOD_ID, "sled_boost_input"));
-    static final StreamCodec<RegistryFriendlyByteBuf, SledBoostInput> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.VAR_INT, SledBoostInput::vehicleId,
-            ByteBufCodecs.BOOL, SledBoostInput::requested, SledBoostInput::new);
+record SledControlInput(int vehicleId, boolean boost, boolean ascend) implements CustomPacketPayload {
+    static final Type<SledControlInput> TYPE = new Type<>(
+            ResourceLocation.fromNamespaceAndPath(ReliauifiedChristmas.MOD_ID, "sled_control_input"));
+    static final StreamCodec<RegistryFriendlyByteBuf, SledControlInput> STREAM_CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, SledControlInput::vehicleId,
+            ByteBufCodecs.BOOL, SledControlInput::boost,
+            ByteBufCodecs.BOOL, SledControlInput::ascend, SledControlInput::new);
 
     static void register(RegisterPayloadHandlersEvent event) {
-        event.registrar("1").playToServer(TYPE, STREAM_CODEC, SledBoostInput::handle);
+        event.registrar("2").playToServer(TYPE, STREAM_CODEC, SledControlInput::handle);
     }
 
-    private static void handle(SledBoostInput input, IPayloadContext context) {
+    private static void handle(SledControlInput input, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player && player.getVehicle() instanceof FestiveSledEntity sled
                     && sled.getId() == input.vehicleId() && sled.getControllingPassenger() == player) {
-                sled.setBoostRequested(input.requested());
+                sled.setControls(input.boost(), input.ascend());
             }
         });
     }
 
     @Override
-    public Type<SledBoostInput> type() {
+    public Type<SledControlInput> type() {
         return TYPE;
     }
 }

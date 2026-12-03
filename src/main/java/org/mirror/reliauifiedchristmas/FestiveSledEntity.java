@@ -17,6 +17,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.Item;
@@ -36,6 +37,13 @@ public final class FestiveSledEntity extends Boat {
     private static final float ICE_FRICTION = 0.94F;
     private static final double BLOCKS_PER_EXPERIENCE = 8;
     private static final double MAX_ICE_LOOKAHEAD = 3;
+    private static final double MIN_RIDE_SPEED = 0.01;
+    private static final float ASCENT_SPEED = 0.18F;
+    private static final float DESCENT_SPEED = -0.13F;
+    private static final float VERTICAL_ACCELERATION = 0.02F;
+    private static final byte FLIGHT_INACTIVE = 0;
+    private static final byte FLIGHT_ASCENDING = 1;
+    private static final byte FLIGHT_DESCENDING = -1;
     private static final String RELIC_STACK = "RelicStack";
     private static final EntityDataAccessor<Float> LAND_FRICTION = SynchedEntityData.defineId(
             FestiveSledEntity.class, EntityDataSerializers.FLOAT);
@@ -47,6 +55,8 @@ public final class FestiveSledEntity extends Boat {
             FestiveSledEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> ICE_TRAIL_ACTIVE = SynchedEntityData.defineId(
             FestiveSledEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Byte> FLIGHT_STATE = SynchedEntityData.defineId(
+            FestiveSledEntity.class, EntityDataSerializers.BYTE);
     private static final float BOOST_COST_PER_TICK = 10 / 20F;
 
     private ItemStack relicStack = ItemStack.EMPTY;
@@ -54,6 +64,8 @@ public final class FestiveSledEntity extends Boat {
     private double distanceRidden;
     private boolean boostRequested;
     private boolean boostExhausted;
+    private boolean ascentRequested;
+    private float flightVelocity;
 
     FestiveSledEntity(EntityType<? extends FestiveSledEntity> type, Level level) {
         super(type, level);
@@ -67,6 +79,7 @@ public final class FestiveSledEntity extends Boat {
         builder.define(SNOW_CAPACITY, 0F);
         builder.define(BOOSTING, false);
         builder.define(ICE_TRAIL_ACTIVE, false);
+        builder.define(FLIGHT_STATE, FLIGHT_INACTIVE);
     }
 
     void setRelicStack(ItemStack stack) {
@@ -108,6 +121,24 @@ public final class FestiveSledEntity extends Boat {
     }
 
     @Override
+    public void move(MoverType type, Vec3 movement) {
+        if (type != MoverType.SELF || !level().isClientSide || !isControlledByLocalInstance() || !isFlying()) {
+            flightVelocity = 0;
+            super.move(type, movement);
+            return;
+        }
+
+        float targetSpeed = entityData.get(FLIGHT_STATE) == FLIGHT_ASCENDING ? ASCENT_SPEED : DESCENT_SPEED;
+        flightVelocity = Mth.approach(flightVelocity, targetSpeed, VERTICAL_ACCELERATION);
+        Vec3 flightMovement = new Vec3(movement.x, flightVelocity, movement.z);
+        setDeltaMovement(flightMovement);
+        super.move(type, flightMovement);
+        if (verticalCollision) {
+            flightVelocity = 0;
+        }
+    }
+
+    @Override
     public void tick() {
         super.tick();
         if (!(level() instanceof ServerLevel level)) {
@@ -124,9 +155,13 @@ public final class FestiveSledEntity extends Boat {
         var abilities = relic.getAbilitiesData();
         updateBoost(rider, abilities.getAbilityData(FestiveSledItem.BOOST));
 
+        Vec3 movement = previous == null ? Vec3.ZERO : lastPosition.subtract(previous).multiply(1, 0, 1);
+        double distance = movement.horizontalDistance();
         var ability = abilities.getAbilityData(FestiveSledItem.ABILITY);
         boolean iceTrailEnabled = ability != null && ability.canPlayerUse(rider);
         entityData.set(ICE_TRAIL_ACTIVE, iceTrailEnabled && rider.getAbilities().mayBuild);
+        updateFlight(iceTrailEnabled && ascentRequested && distance > MIN_RIDE_SPEED
+                && ability.getRankModifierData(FestiveSledItem.FLIGHT).isEnabled());
         if (!iceTrailEnabled) {
             entityData.set(LAND_FRICTION, DEFAULT_LAND_FRICTION);
             return;
@@ -137,12 +172,7 @@ public final class FestiveSledEntity extends Boat {
         entityData.set(LAND_FRICTION, Double.isFinite(speed) && speed > 0.8
                 ? (float) (1 - 0.8 / speed) : DEFAULT_LAND_FRICTION);
 
-        if (previous == null) {
-            return;
-        }
-        Vec3 movement = lastPosition.subtract(previous).multiply(1, 0, 1);
-        double distance = movement.horizontalDistance();
-        if (distance <= 0.01) {
+        if (distance <= MIN_RIDE_SPEED) {
             return;
         }
 
@@ -161,10 +191,25 @@ public final class FestiveSledEntity extends Boat {
         return entityData.get(ICE_TRAIL_ACTIVE) && getControllingPassenger() instanceof Player;
     }
 
-    void setBoostRequested(boolean requested) {
-        boostRequested = requested;
-        if (!requested) {
+    void setControls(boolean boost, boolean ascend) {
+        ascentRequested = ascend;
+        boostRequested = boost;
+        if (!boost) {
             boostExhausted = false;
+        }
+    }
+
+    public boolean isFlying() {
+        return entityData.get(FLIGHT_STATE) != FLIGHT_INACTIVE && getControllingPassenger() instanceof Player;
+    }
+
+    private void updateFlight(boolean ascend) {
+        if (ascend) {
+            entityData.set(FLIGHT_STATE, FLIGHT_ASCENDING);
+        } else if (isFlying()) {
+            // The client may send a position exactly on the surface without triggering a server-side vertical collision.
+            boolean landed = onGround() || isInWater() || !level().noCollision(this, getBoundingBox().move(0, -0.001, 0));
+            entityData.set(FLIGHT_STATE, landed ? FLIGHT_INACTIVE : FLIGHT_DESCENDING);
         }
     }
 
@@ -184,7 +229,8 @@ public final class FestiveSledEntity extends Boat {
     protected void removePassenger(Entity passenger) {
         super.removePassenger(passenger);
         if (!level().isClientSide) {
-            setBoostRequested(false);
+            setControls(false, false);
+            entityData.set(FLIGHT_STATE, FLIGHT_INACTIVE);
             entityData.set(BOOSTING, false);
             entityData.set(ICE_TRAIL_ACTIVE, false);
             entityData.set(SNOW_CAPACITY, 0F);

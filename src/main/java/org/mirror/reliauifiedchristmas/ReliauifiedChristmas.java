@@ -58,7 +58,7 @@ public final class ReliauifiedChristmas {
     public ReliauifiedChristmas(IEventBus modBus) {
         ITEMS.register(modBus);
         DATA_COMPONENTS.register(modBus);
-        modBus.addListener(SledBoostInput::register);
+        modBus.addListener(SledControlInput::register);
         ENTITIES.register(modBus);
         SCALING_MODELS.register(modBus);
     }

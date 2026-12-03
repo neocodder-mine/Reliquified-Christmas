@@ -14,6 +14,7 @@
   "relics.description.festive_sled.description": "Right-click the ground to place the sled, then right-click the sled to ride. It can climb steps up to one block tall. Sneak-right-click an empty sled to pick it up.",
   "relics.description.festive_sled.ability.ice_trail": "Ice Trail",
   "relics.description.festive_sled.ability.ice_trail.description": "The sled can reach %1$s blocks per second on land and powder snow. It freezes water along its path up to %2$s blocks beyond its sides. It moves faster and slides farther on ice.",
+  "relics.description.festive_sled.ability.ice_trail.rank_modifier.flight": "Hold the jump key while moving to lift the sled into the air. Release it to descend smoothly.",
   "relics.description.festive_sled.ability.ice_trail.experience_source.ride": "+1 relic experience for every 8 blocks ridden.",
   "relics.description.festive_sled.ability.snow_boost": "Snow Boost",
   "relics.description.festive_sled.ability.snow_boost.description": "Hold the sprint key while driving forward to double the sled's speed. The sled stores up to %1$s snow units. Boosting spends 10 units per second and the charge otherwise recovers at %2$s units per second."

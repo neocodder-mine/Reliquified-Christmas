@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "reliauified_christmas:item/snow_globe"
+  }
+}

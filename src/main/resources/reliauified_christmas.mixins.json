@@ -3,7 +3,7 @@
   "minVersion": "0.8",
   "package": "org.mirror.reliauifiedchristmas.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["PowderSnowBlockMixin", "BoatMixin", "LiquidBlockMixin", "ServerVehicleFlightMixin"],
+  "mixins": ["PowderSnowBlockMixin", "BoatMixin", "LiquidBlockMixin", "ServerVehicleFlightMixin", "PlayerBlockRemovalMixin"],
   "injectors": {
     "defaultRequire": 1
   }

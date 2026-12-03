@@ -34,6 +34,7 @@ public final class FestiveSledEntity extends Boat {
     private static final float DEFAULT_LAND_FRICTION = 0.84F;
     private static final float ICE_FRICTION = 0.94F;
     private static final double BLOCKS_PER_EXPERIENCE = 8;
+    private static final double MAX_ICE_LOOKAHEAD = 3;
     private static final String RELIC_STACK = "RelicStack";
     private static final EntityDataAccessor<Float> LAND_FRICTION = SynchedEntityData.defineId(
             FestiveSledEntity.class, EntityDataSerializers.FLOAT);
@@ -42,6 +43,8 @@ public final class FestiveSledEntity extends Boat {
     private static final EntityDataAccessor<Float> SNOW_CAPACITY = SynchedEntityData.defineId(
             FestiveSledEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> BOOSTING = SynchedEntityData.defineId(
+            FestiveSledEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> ICE_TRAIL_ACTIVE = SynchedEntityData.defineId(
             FestiveSledEntity.class, EntityDataSerializers.BOOLEAN);
     private static final float BOOST_COST_PER_TICK = 10 / 20F;
 
@@ -62,6 +65,7 @@ public final class FestiveSledEntity extends Boat {
         builder.define(SNOW_CHARGE, 0F);
         builder.define(SNOW_CAPACITY, 0F);
         builder.define(BOOSTING, false);
+        builder.define(ICE_TRAIL_ACTIVE, false);
     }
 
     void setRelicStack(ItemStack stack) {
@@ -77,7 +81,8 @@ public final class FestiveSledEntity extends Boat {
     public float getGroundFriction() {
         for (BlockPos pos : surfaceBlocks(getBoundingBox())) {
             var block = level().getBlockState(pos);
-            if (block.is(BlockTags.ICE)) {
+            if (block.is(BlockTags.ICE) || (hasWaterSurfaceSupport() && block.is(Blocks.WATER)
+                    && level().getFluidState(pos.above()).isEmpty() && getY() >= pos.getY() + 1 - 0.00001)) {
                 return ICE_FRICTION;
             }
             // Boat samples collision without an entity context, which sees through powder snow.
@@ -114,7 +119,9 @@ public final class FestiveSledEntity extends Boat {
         updateBoost(rider, abilities.getAbilityData(FestiveSledItem.BOOST));
 
         var ability = abilities.getAbilityData(FestiveSledItem.ABILITY);
-        if (ability == null || !ability.canPlayerUse(rider)) {
+        boolean iceTrailEnabled = ability != null && ability.canPlayerUse(rider);
+        entityData.set(ICE_TRAIL_ACTIVE, iceTrailEnabled && rider.getAbilities().mayBuild);
+        if (!iceTrailEnabled) {
             entityData.set(LAND_FRICTION, DEFAULT_LAND_FRICTION);
             return;
         }
@@ -138,10 +145,14 @@ public final class FestiveSledEntity extends Boat {
             distanceRidden %= BLOCKS_PER_EXPERIENCE;
             relic.getLevelingData().addExperience(FestiveSledItem.ABILITY, FestiveSledItem.RIDE, 1);
         }
-        if (rider.getAbilities().mayBuild) {
+        if (hasWaterSurfaceSupport()) {
             var padding = ability.getStatData(FestiveSledItem.ICE_PADDING);
-            freezeWater(level, rider, movement.normalize(), padding.getTemplate() == null ? 0.25 : padding.getValue());
+            freezeWater(level, rider, movement, padding.getTemplate() == null ? 0.25 : padding.getValue());
         }
+    }
+
+    public boolean hasWaterSurfaceSupport() {
+        return entityData.get(ICE_TRAIL_ACTIVE) && getControllingPassenger() instanceof Player;
     }
 
     void setBoostRequested(boolean requested) {
@@ -169,6 +180,7 @@ public final class FestiveSledEntity extends Boat {
         if (!level().isClientSide) {
             setBoostRequested(false);
             entityData.set(BOOSTING, false);
+            entityData.set(ICE_TRAIL_ACTIVE, false);
             entityData.set(SNOW_CAPACITY, 0F);
         }
     }
@@ -200,18 +212,32 @@ public final class FestiveSledEntity extends Boat {
         entityData.set(BOOSTING, boosting);
     }
 
-    private void freezeWater(ServerLevel level, ServerPlayer rider, Vec3 heading, double padding) {
+    private void freezeWater(ServerLevel level, ServerPlayer rider, Vec3 movement, double padding) {
         AABB bounds = getBoundingBox();
-        AABB path = bounds.inflate(padding, 0, padding).expandTowards(heading);
+        double distance = movement.horizontalDistance();
+        Vec3 heading = movement.scale(1 / distance);
+        // Cover the last move and leave room for two more moves before block updates reach the rider.
+        Vec3 trail = heading.scale(-Math.min(distance, MAX_ICE_LOOKAHEAD));
+        Vec3 ahead = heading.scale(Mth.clamp(distance * 2, 1, MAX_ICE_LOOKAHEAD));
+        AABB path = bounds.inflate(padding, 0, padding).expandTowards(trail).expandTowards(ahead);
+        double surfaceY = Mth.floor(bounds.minY - 0.001) + 0.5;
+        Vec3 center = new Vec3(getX(), surfaceY, getZ());
+        Vec3 start = center.add(trail);
+        Vec3 end = center.add(ahead);
+        double halfWidth = bounds.getXsize() * 0.5 + padding;
+        double halfDepth = bounds.getZsize() * 0.5 + padding;
+
         for (BlockPos pos : surfaceBlocks(path)) {
-            if (!level.isInWorldBounds(pos) || !level.hasChunkAt(pos) || !level.getWorldBorder().isWithinBounds(pos)
+            AABB ice = new AABB(pos);
+            AABB overlap = ice.inflate(halfWidth, 0, halfDepth);
+            if ((!overlap.contains(start) && !overlap.contains(end) && overlap.clip(start, end).isEmpty())
+                    || !level.isInWorldBounds(pos) || !level.hasChunkAt(pos) || !level.getWorldBorder().isWithinBounds(pos)
                     || !level.getBlockState(pos).is(Blocks.WATER) || !level.getFluidState(pos.above()).isEmpty()
                     || !level.mayInteract(rider, pos)) {
                 continue;
             }
 
             // Freeze ahead of a submerged runner before turning any water under the sled into solid ice.
-            AABB ice = new AABB(pos);
             if (bounds.intersects(ice) || !level.isUnobstructed(this, Shapes.create(ice))) {
                 continue;
             }

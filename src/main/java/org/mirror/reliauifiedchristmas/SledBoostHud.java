@@ -68,8 +68,6 @@ public final class SledBoostHud {
         if (fill > 0) {
             graphics.blit(TEXTURE, x + FILL_X, y + 3, FILL_X, HEIGHT, fill, 6, WIDTH, TEXTURE_HEIGHT);
         }
-        String amount = Math.round(charge) + " / " + Math.round(capacity);
-        graphics.drawString(minecraft.font, amount, x + FILL_X, y - 10, 0xD6F4FF, true);
     }
 
     private static FestiveSledEntity riddenSled(Minecraft minecraft) {

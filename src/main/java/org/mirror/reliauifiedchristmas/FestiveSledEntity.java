@@ -58,6 +58,7 @@ public final class FestiveSledEntity extends Boat {
     private static final EntityDataAccessor<Byte> FLIGHT_STATE = SynchedEntityData.defineId(
             FestiveSledEntity.class, EntityDataSerializers.BYTE);
     private static final float BOOST_COST_PER_TICK = 10 / 20F;
+    private static final float SNOW_PER_BOOST_EXPERIENCE = 10F;
 
     private ItemStack relicStack = ItemStack.EMPTY;
     private Vec3 lastPosition;
@@ -256,9 +257,20 @@ public final class FestiveSledEntity extends Boat {
         if (boostRequested && !boosting) {
             boostExhausted = true;
         }
-        charge = boosting ? charge - BOOST_COST_PER_TICK : Math.min(capacity, charge + recharge);
+        float spent = stored == null ? 0F : stored.spentTowardExperience();
+        if (boosting) {
+            charge -= BOOST_COST_PER_TICK;
+            spent += BOOST_COST_PER_TICK;
+            if (spent >= SNOW_PER_BOOST_EXPERIENCE) {
+                spent -= SNOW_PER_BOOST_EXPERIENCE;
+                ability.getAbilitiesData().getRelicData().getLevelingData()
+                        .addExperience(FestiveSledItem.BOOST, FestiveSledItem.SPEND_SNOW, 1);
+            }
+        } else {
+            charge = Math.min(capacity, charge + recharge);
+        }
 
-        relicStack.set(component, new SledSnowCharge(charge, now));
+        relicStack.set(component, new SledSnowCharge(charge, now, spent));
         entityData.set(SNOW_CAPACITY, capacity);
         entityData.set(SNOW_CHARGE, charge);
         entityData.set(BOOSTING, boosting);

@@ -17,5 +17,6 @@
   "relics.description.festive_sled.ability.ice_trail.rank_modifier.flight": "Во время езды удерживайте клавишу прыжка, чтобы плавно поднять сани в воздух. Отпустите клавишу, чтобы плавно спуститься.",
   "relics.description.festive_sled.ability.ice_trail.experience_source.ride": "+1 опыта реликвии за каждые 8 блоков езды.",
   "relics.description.festive_sled.ability.snow_boost": "Снежное ускорение",
-  "relics.description.festive_sled.ability.snow_boost.description": "Удерживайте клавишу спринта при езде вперёд, чтобы удвоить скорость. Сани хранят до %1$s снежных единиц. Ускорение тратит 10 ед./с, а в остальное время восстанавливается %2$s ед./с."
+  "relics.description.festive_sled.ability.snow_boost.description": "Удерживайте клавишу спринта при езде вперёд, чтобы удвоить скорость. Сани хранят до %1$s снежных единиц. Ускорение тратит 10 ед./с, а в остальное время восстанавливается %2$s ед./с.",
+  "relics.description.festive_sled.ability.snow_boost.experience_source.spend_snow": "+1 опыта реликвии за каждые 10 снежных единиц, потраченных на ускорение."
 }

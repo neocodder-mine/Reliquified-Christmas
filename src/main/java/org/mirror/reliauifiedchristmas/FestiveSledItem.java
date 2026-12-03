@@ -20,6 +20,7 @@ final class FestiveSledItem extends RelicItem {
     static final String ICE_PADDING = "ice_padding";
     static final String RIDE = "ride";
     static final String BOOST = "snow_boost";
+    static final String SPEND_SNOW = "spend_snow";
     static final String SNOW_CAPACITY = "snow_capacity";
     static final String SNOW_RECHARGE = "snow_recharge";
 
@@ -66,6 +67,7 @@ final class FestiveSledItem extends RelicItem {
                                         .thresholdValue(5, 10)
                                         .formatValue(value -> Math.round(value * 100) / 100D)
                                         .build())
+                                .experienceSources(ExperienceSourcesTemplate.builder().source(SPEND_SNOW).build())
                                 .build())
                         .build())
                 .build();

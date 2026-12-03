@@ -9,6 +9,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -75,6 +76,11 @@ public final class FestiveSledEntity extends Boat {
     @Override
     public float maxUpStep() {
         return 1.0F;
+    }
+
+    @Override
+    protected SoundEvent getPaddleSound() {
+        return null;
     }
 
     @Override

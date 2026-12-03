@@ -10,6 +10,7 @@
   "relics.description.santa_sack.ability.gift_delivery.description": "Wear the sack in your Back slot. Every %1$s seconds, a random item appears in an empty inventory slot. If every slot is occupied, a random hostile mob appears nearby.",
   "relics.description.santa_sack.ability.gift_delivery.experience_source.delivery": "+100 relic XP when a gift or hostile mob appears.",
   "item.reliauified_christmas.festive_sled": "Festive Sled",
+  "subtitles.reliauified_christmas.festive_sled.ride": "Sleigh bells jingle",
   "relics.description.festive_sled.description": "Right-click the ground to place the sled, then right-click the sled to ride. It can climb steps up to one block tall. Sneak-right-click an empty sled to pick it up.",
   "relics.description.festive_sled.ability.ice_trail": "Ice Trail",
   "relics.description.festive_sled.ability.ice_trail.description": "The sled can reach %1$s blocks per second on land and powder snow. It freezes water along its path up to %2$s blocks beyond its sides. It moves faster and slides farther on ice.",

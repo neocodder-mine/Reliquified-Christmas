@@ -17,6 +17,7 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.SoundType;
@@ -25,6 +26,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.entity.PartEntity;
 
+import java.util.Optional;
 import java.util.UUID;
 
 final class FestiveCandyEntity extends Entity {
@@ -34,6 +36,8 @@ final class FestiveCandyEntity extends Entity {
             FestiveCandyEntity.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Integer> LIFETIME = SynchedEntityData.defineId(
             FestiveCandyEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Optional<UUID>> LIFTING_PLAYER = SynchedEntityData.defineId(
+            FestiveCandyEntity.class, EntityDataSerializers.OPTIONAL_UUID);
 
     private final CandyPart[] parts = new CandyPart[FestiveCandyModel.CUBES.size()];
     private UUID ownerId;
@@ -48,7 +52,8 @@ final class FestiveCandyEntity extends Entity {
         setId(ENTITY_COUNTER.getAndAdd(parts.length + 1) + 1);
     }
 
-    FestiveCandyEntity(ServerLevel level, Player owner, Vec3 position, BlockPos groundPos, float yaw, float damage, int lifetime) {
+    FestiveCandyEntity(ServerLevel level, Player owner, Vec3 position, BlockPos groundPos, float yaw,
+                       float damage, int lifetime, boolean lift) {
         this(ReliauifiedChristmas.FESTIVE_CANDY_ENTITY.get(), level);
         moveTo(position.x, position.y, position.z, yaw, 0);
         ownerId = owner.getUUID();
@@ -56,12 +61,16 @@ final class FestiveCandyEntity extends Entity {
         this.damage = damage;
         entityData.set(STARTED_AT, level.getGameTime());
         entityData.set(LIFETIME, lifetime);
+        if (lift) {
+            entityData.set(LIFTING_PLAYER, Optional.of(ownerId));
+        }
     }
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(STARTED_AT, 0L);
         builder.define(LIFETIME, 0);
+        builder.define(LIFTING_PLAYER, Optional.empty());
     }
 
     @Override
@@ -151,6 +160,8 @@ final class FestiveCandyEntity extends Entity {
     private AABB updateParts() {
         float frame = animationTicks(0);
         var pose = FestiveCandyModel.pose(getYRot(), frame);
+        CandyPart shaft = parts[0];
+        double previousTop = shaft.blocksBuilding ? shaft.getBoundingBox().maxY : getY();
         AABB total = null;
         for (int i = 0; i < parts.length; i++) {
             var part = parts[i];
@@ -164,7 +175,29 @@ final class FestiveCandyEntity extends Entity {
                 total = total == null ? box : total.minmax(box);
             }
         }
+        if (shaft.blocksBuilding && elapsedTicks() <= FestiveCandyModel.ANIMATION_TICKS) {
+            liftPlayer(previousTop, shaft.getBoundingBox());
+        }
         return total;
+    }
+
+    private void liftPlayer(double previousTop, AABB support) {
+        var rider = entityData.get(LIFTING_PLAYER).orElse(null);
+        if (rider == null || support.maxY <= previousTop) {
+            return;
+        }
+        Player player = level().getPlayerByUUID(rider);
+        if (player == null || !player.isAlive() || player.isSpectator() || player.isPassenger()
+                || (level().isClientSide && !player.isControlledByLocalInstance())
+                || player.getY() < previousTop - 0.2 || player.getY() >= support.maxY) {
+            return;
+        }
+        AABB playerBox = player.getBoundingBox();
+        if (playerBox.maxX > support.minX && playerBox.minX < support.maxX
+                && playerBox.maxZ > support.minZ && playerBox.minZ < support.maxZ) {
+            // Use the same movement as a rising shulker shell when a solid collider lifts the player.
+            player.move(MoverType.SHULKER, new Vec3(0, support.maxY - player.getY(), 0));
+        }
     }
 
     static AABB aboveGround(AABB box, double ground) {
@@ -219,6 +252,9 @@ final class FestiveCandyEntity extends Entity {
         if (groundPos != null) {
             tag.putLong("Ground", groundPos.asLong());
         }
+        if (entityData.get(LIFTING_PLAYER).isPresent()) {
+            tag.putBoolean("LiftsOwner", true);
+        }
         tag.putFloat("Damage", damage);
         tag.putLong("StartedAt", entityData.get(STARTED_AT));
         tag.putInt("Lifetime", entityData.get(LIFETIME));
@@ -231,6 +267,7 @@ final class FestiveCandyEntity extends Entity {
         damage = tag.getFloat("Damage");
         entityData.set(STARTED_AT, tag.getLong("StartedAt"));
         entityData.set(LIFETIME, tag.getInt("Lifetime"));
+        entityData.set(LIFTING_PLAYER, tag.getBoolean("LiftsOwner") ? Optional.ofNullable(ownerId) : Optional.empty());
     }
 
     private static final class CandyPart extends PartEntity<FestiveCandyEntity> {

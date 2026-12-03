@@ -15,7 +15,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -30,6 +30,7 @@ import java.util.List;
 
 final class FestiveCandyItem extends RelicItem {
     static final String ABILITY = "candy_barriers";
+    private static final String CANDY_LIFT = "candy_lift";
     private static final String RADIUS = "radius";
     private static final String COUNT = "count";
     private static final String DAMAGE = "damage";
@@ -54,6 +55,7 @@ final class FestiveCandyItem extends RelicItem {
                                 .stat(stat(COUNT, 3, 4, 7).formatValue(value -> (double) Math.round(value)).build())
                                 .stat(stat(DAMAGE, 4, 5, 10).build())
                                 .stat(stat(DURATION, 15, 18, 30).build())
+                                .rankModifier(2, CANDY_LIFT)
                                 .experienceSources(ExperienceSourcesTemplate.builder().source(SUMMON).build())
                                 .build())
                         .build())
@@ -76,7 +78,8 @@ final class FestiveCandyItem extends RelicItem {
         int count = (int) Math.round(ability.getStatData(COUNT).getValue());
         float damage = (float) ability.getStatData(DAMAGE).getValue();
         int lifetime = (int) Math.round(ability.getStatData(DURATION).getValue() * 20);
-        if (!summon(serverLevel, player, radius, count, damage, lifetime)) {
+        boolean lift = ability.getRankModifierData(CANDY_LIFT).isEnabled();
+        if (!summon(serverLevel, player, radius, count, damage, lifetime, lift)) {
             return InteractionResultHolder.fail(stack);
         }
 
@@ -85,38 +88,22 @@ final class FestiveCandyItem extends RelicItem {
         return InteractionResultHolder.consume(stack);
     }
 
-    private static boolean summon(ServerLevel level, Player player, double radius, int count, float damage, int lifetime) {
+    private static boolean summon(ServerLevel level, Player player, double radius, int count, float damage, int lifetime, boolean lift) {
         List<AABB> occupied = new ArrayList<>();
+        if (lift && !player.isPassenger()) {
+            float yaw = Math.round(player.getYRot() / 90F) * 90F;
+            trySummon(level, player, player.position(), yaw, damage, lifetime, occupied, true);
+        }
+
         double phase = player.getRandom().nextDouble() * Math.TAU;
         double slice = Math.TAU / count;
         for (int i = 0; i < count; i++) {
             for (int attempt = 0; attempt < 6; attempt++) {
                 double angle = phase + slice * (i + (attempt % 3 - 1) * 0.23);
                 double distance = radius - (attempt / 3) * Math.min(1.25, radius * 0.2);
-                double x = player.getX() + Math.cos(angle) * distance;
-                double z = player.getZ() + Math.sin(angle) * distance;
-                if (!level.hasChunkAt(BlockPos.containing(x, player.getY(), z))) {
-                    continue;
-                }
-
-                var ground = level.clip(new ClipContext(new Vec3(x, player.getY() + 2, z),
-                        new Vec3(x, player.getY() - 4, z), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
-                if (ground.getType() != HitResult.Type.BLOCK || ground.getDirection() != Direction.UP
-                        || !level.mayInteract(player, ground.getBlockPos().above())) {
-                    continue;
-                }
-                Vec3 position = ground.getLocation();
+                Vec3 start = player.position().add(Math.cos(angle) * distance, 0, Math.sin(angle) * distance);
                 float yaw = Math.round(angle / (Math.PI / 2)) * 90F;
-                var pose = FestiveCandyModel.pose(yaw, FestiveCandyModel.ANIMATION_TICKS);
-                List<AABB> bounds = FestiveCandyModel.CUBES.stream()
-                        .map(cube -> FestiveCandyEntity.aboveGround(cube.bounds(pose, position), position.y))
-                        .toList();
-                if (bounds.stream().anyMatch(box -> !canPlace(level, box, occupied))) {
-                    continue;
-                }
-                var candy = new FestiveCandyEntity(level, player, position, ground.getBlockPos(), yaw, damage, lifetime);
-                if (level.addFreshEntity(candy)) {
-                    occupied.addAll(bounds);
+                if (trySummon(level, player, start, yaw, damage, lifetime, occupied, false)) {
                     break;
                 }
             }
@@ -124,14 +111,51 @@ final class FestiveCandyItem extends RelicItem {
         return !occupied.isEmpty();
     }
 
-    private static boolean canPlace(ServerLevel level, AABB bounds, List<AABB> occupied) {
+    private static boolean trySummon(ServerLevel level, Player player, Vec3 start, float yaw, float damage,
+                                     int lifetime, List<AABB> occupied, boolean lift) {
+        if (!level.hasChunkAt(BlockPos.containing(start))) {
+            return false;
+        }
+        var ground = level.clip(new ClipContext(start.add(0, lift ? 0.05 : 2, 0), start.add(0, -4, 0),
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+        if (ground.getType() != HitResult.Type.BLOCK || ground.getDirection() != Direction.UP
+                || !level.mayInteract(player, ground.getBlockPos().above())) {
+            return false;
+        }
+
+        Vec3 position = ground.getLocation();
+        var pose = FestiveCandyModel.pose(yaw, FestiveCandyModel.ANIMATION_TICKS);
+        List<AABB> bounds = FestiveCandyModel.CUBES.stream()
+                .map(cube -> FestiveCandyEntity.aboveGround(cube.bounds(pose, position), position.y))
+                .toList();
+        Player ignored = lift ? player : null;
+        if (bounds.stream().anyMatch(box -> !canPlace(level, box, occupied, ignored))) {
+            return false;
+        }
+        if (lift) {
+            double rise = bounds.getFirst().maxY - player.getY();
+            AABB riderSpace = player.getDimensions(Pose.STANDING).makeBoundingBox(player.position()).expandTowards(0, rise, 0);
+            if (rise <= 0 || !canPlace(level, riderSpace, occupied, player)) {
+                return false;
+            }
+        }
+
+        var candy = new FestiveCandyEntity(level, player, position, ground.getBlockPos(), yaw, damage, lifetime, lift);
+        if (!level.addFreshEntity(candy)) {
+            return false;
+        }
+        occupied.addAll(bounds);
+        return true;
+    }
+
+    private static boolean canPlace(ServerLevel level, AABB bounds, List<AABB> occupied, Player ignored) {
         AABB box = bounds.deflate(0.00001);
         BlockPos min = BlockPos.containing(box.minX, box.minY, box.minZ);
         BlockPos max = BlockPos.containing(box.maxX, box.maxY, box.maxZ);
         return level.isInWorldBounds(min) && level.isInWorldBounds(max)
                 && level.getWorldBorder().isWithinBounds(box) && level.hasChunksAt(min, max)
-                && level.noCollision(null, box)
-                && level.getEntitiesOfClass(LivingEntity.class, box, EntitySelector.NO_SPECTATORS).isEmpty()
+                && level.noCollision(ignored, box)
+                && level.getEntitiesOfClass(LivingEntity.class, box, entity -> entity != ignored && !entity.isSpectator()).isEmpty()
                 && occupied.stream().noneMatch(box::intersects);
     }
 

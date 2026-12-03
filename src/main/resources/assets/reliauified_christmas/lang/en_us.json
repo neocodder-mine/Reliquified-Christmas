@@ -19,6 +19,7 @@
   "relics.description.festive_candy.description": "A swirl of red and white stripes.",
   "relics.description.festive_candy.ability.candy_barriers": "Candy Barriers",
   "relics.description.festive_candy.ability.candy_barriers.description": "Right-click to summon %2$s solid, invulnerable candy canes within %1$s blocks. They last %4$s seconds and deal %3$s damage on contact to selected targets up to once per second.",
+  "relics.description.festive_candy.ability.candy_barriers.rank_modifier.candy_lift": "An extra candy cane grows beneath you when summoned and lifts you to its top.",
   "relics.description.festive_candy.ability.candy_barriers.experience_source.summon": "+12 relic experience for successfully summoning candy canes.",
   "item.reliauified_christmas.festive_sled": "Festive Sled",
   "subtitles.reliauified_christmas.festive_sled.ride": "Sleigh bells jingle",

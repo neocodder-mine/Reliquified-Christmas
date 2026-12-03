@@ -19,6 +19,7 @@
   "relics.description.festive_candy.description": "Узор из красных и белых полос.",
   "relics.description.festive_candy.ability.candy_barriers": "Леденцовые преграды",
   "relics.description.festive_candy.ability.candy_barriers.description": "Нажмите ПКМ, чтобы в радиусе %1$s блока появились неуязвимые леденцы в количестве %2$s. Они остаются на %4$s сек. и при касании наносят выбранным целям %3$s ОЗ урона не чаще раза в секунду.",
+  "relics.description.festive_candy.ability.candy_barriers.rank_modifier.candy_lift": "При вызове под вами вырастает дополнительный леденец и поднимает вас на свою вершину.",
   "relics.description.festive_candy.ability.candy_barriers.experience_source.summon": "+12 опыта реликвии за успешный вызов леденцов.",
   "item.reliauified_christmas.festive_sled": "Праздничные сани",
   "subtitles.reliauified_christmas.festive_sled.ride": "Звенят бубенцы саней",

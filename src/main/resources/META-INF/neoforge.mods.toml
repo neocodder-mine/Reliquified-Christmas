@@ -8,6 +8,9 @@ version = "${mod_version}"
 displayName = "${mod_name}"
 description = "A Christmas add-on for Relics."
 
+[[mixins]]
+config = "reliauified_christmas.mixins.json"
+
 [[dependencies.${mod_id}]]
 modId = "minecraft"
 type = "required"

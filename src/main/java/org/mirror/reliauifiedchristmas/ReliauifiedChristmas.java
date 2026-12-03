@@ -4,6 +4,7 @@ import it.hurts.sskirillss.relics.api.scaling_models.ScalingModel;
 import it.hurts.sskirillss.relics.init.RelicsRegistries;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -13,6 +14,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.function.Supplier;
@@ -22,6 +24,10 @@ public final class ReliauifiedChristmas {
     public static final String MOD_ID = "reliauified_christmas";
 
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MOD_ID);
+    private static final DeferredRegister.DataComponents DATA_COMPONENTS =
+            DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, MOD_ID);
+    static final Supplier<DataComponentType<SledSnowCharge>> SLED_SNOW_CHARGE = DATA_COMPONENTS.registerComponentType(
+            "sled_snow_charge", builder -> builder.persistent(SledSnowCharge.CODEC));
     private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, MOD_ID);
     private static final DeferredRegister<ScalingModel> SCALING_MODELS =
             DeferredRegister.create(RelicsRegistries.SCALING_MODEL_REGISTRY, MOD_ID);
@@ -51,6 +57,8 @@ public final class ReliauifiedChristmas {
 
     public ReliauifiedChristmas(IEventBus modBus) {
         ITEMS.register(modBus);
+        DATA_COMPONENTS.register(modBus);
+        modBus.addListener(SledBoostInput::register);
         ENTITIES.register(modBus);
         SCALING_MODELS.register(modBus);
     }
@@ -62,6 +70,11 @@ public final class ReliauifiedChristmas {
             event.registerEntityRenderer(THROWN_SNOW_GLOBE.get(), ThrownItemRenderer::new);
             event.registerEntityRenderer(SNOW_CLOUD.get(), NoopRenderer::new);
             event.registerEntityRenderer(FESTIVE_SLED_ENTITY.get(), FestiveSledRenderer::new);
+        }
+
+        @SubscribeEvent
+        public static void registerHud(RegisterGuiLayersEvent event) {
+            SledBoostHud.register(event);
         }
 
         @SubscribeEvent

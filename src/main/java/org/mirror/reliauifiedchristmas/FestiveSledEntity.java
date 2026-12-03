@@ -1,8 +1,12 @@
 package org.mirror.reliauifiedchristmas;
 
+import it.hurts.sskirillss.relics.api.relics.data.AbilityData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
@@ -26,16 +30,38 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.neoforged.neoforge.common.util.BlockSnapshot;
 import net.neoforged.neoforge.event.EventHooks;
 
-final class FestiveSledEntity extends Boat {
-    private static final float LAND_FRICTION = 0.84F;
+public final class FestiveSledEntity extends Boat {
+    private static final float DEFAULT_LAND_FRICTION = 0.84F;
     private static final float ICE_FRICTION = 0.94F;
+    private static final double BLOCKS_PER_EXPERIENCE = 8;
     private static final String RELIC_STACK = "RelicStack";
+    private static final EntityDataAccessor<Float> LAND_FRICTION = SynchedEntityData.defineId(
+            FestiveSledEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> SNOW_CHARGE = SynchedEntityData.defineId(
+            FestiveSledEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> SNOW_CAPACITY = SynchedEntityData.defineId(
+            FestiveSledEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Boolean> BOOSTING = SynchedEntityData.defineId(
+            FestiveSledEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final float BOOST_COST_PER_TICK = 10 / 20F;
 
     private ItemStack relicStack = ItemStack.EMPTY;
     private Vec3 lastPosition;
+    private double distanceRidden;
+    private boolean boostRequested;
+    private boolean boostExhausted;
 
     FestiveSledEntity(EntityType<? extends FestiveSledEntity> type, Level level) {
         super(type, level);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(LAND_FRICTION, DEFAULT_LAND_FRICTION);
+        builder.define(SNOW_CHARGE, 0F);
+        builder.define(SNOW_CAPACITY, 0F);
+        builder.define(BOOSTING, false);
     }
 
     void setRelicStack(ItemStack stack) {
@@ -49,17 +75,25 @@ final class FestiveSledEntity extends Boat {
 
     @Override
     public float getGroundFriction() {
-        float friction = super.getGroundFriction();
-        if (!(friction > 0)) {
-            return friction;
-        }
-
         for (BlockPos pos : surfaceBlocks(getBoundingBox())) {
-            if (level().getBlockState(pos).is(BlockTags.ICE)) {
+            var block = level().getBlockState(pos);
+            if (block.is(BlockTags.ICE)) {
                 return ICE_FRICTION;
             }
+            // Boat samples collision without an entity context, which sees through powder snow.
+            if (block.is(Blocks.POWDER_SNOW) && getY() >= pos.getY() + 1 - 0.001) {
+                return entityData.get(LAND_FRICTION);
+            }
         }
-        return LAND_FRICTION;
+        float friction = super.getGroundFriction();
+        return friction > 0 ? entityData.get(LAND_FRICTION) : friction;
+    }
+
+    @Override
+    public void makeStuckInBlock(BlockState state, Vec3 multiplier) {
+        if (!state.is(Blocks.POWDER_SNOW)) {
+            super.makeStuckInBlock(state, multiplier);
+        }
     }
 
     @Override
@@ -71,24 +105,104 @@ final class FestiveSledEntity extends Boat {
 
         Vec3 previous = lastPosition;
         lastPosition = position();
-        if (previous == null || !(getControllingPassenger() instanceof ServerPlayer rider)
-                || !rider.getAbilities().mayBuild) {
+        if (!(getControllingPassenger() instanceof ServerPlayer rider) || relicStack.isEmpty()) {
             return;
         }
 
+        var relic = ReliauifiedChristmas.FESTIVE_SLED.get().getRelicData(rider, relicStack);
+        var abilities = relic.getAbilitiesData();
+        updateBoost(rider, abilities.getAbilityData(FestiveSledItem.BOOST));
+
+        var ability = abilities.getAbilityData(FestiveSledItem.ABILITY);
+        if (ability == null || !ability.canPlayerUse(rider)) {
+            entityData.set(LAND_FRICTION, DEFAULT_LAND_FRICTION);
+            return;
+        }
+
+        double speed = ability.getStatData(FestiveSledItem.LAND_SPEED).getValue();
+        // Vanilla adds 0.04 blocks/tick per tick, so terminal speed is 20 * 0.04 / (1 - friction).
+        entityData.set(LAND_FRICTION, Double.isFinite(speed) && speed > 0.8
+                ? (float) (1 - 0.8 / speed) : DEFAULT_LAND_FRICTION);
+
+        if (previous == null) {
+            return;
+        }
         Vec3 movement = lastPosition.subtract(previous).multiply(1, 0, 1);
-        if (movement.horizontalDistanceSqr() > 0.0001 && !relicStack.isEmpty()) {
-            var sled = ReliauifiedChristmas.FESTIVE_SLED.get();
-            var ability = sled.getRelicData(rider, relicStack).getAbilitiesData().getAbilityData(FestiveSledItem.ABILITY);
-            if (ability != null && ability.canPlayerUse(rider)) {
-                freezeWater(level, rider, movement.normalize());
-            }
+        double distance = movement.horizontalDistance();
+        if (distance <= 0.01) {
+            return;
+        }
+
+        distanceRidden += distance;
+        if (distanceRidden >= BLOCKS_PER_EXPERIENCE) {
+            distanceRidden %= BLOCKS_PER_EXPERIENCE;
+            relic.getLevelingData().addExperience(FestiveSledItem.ABILITY, FestiveSledItem.RIDE, 1);
+        }
+        if (rider.getAbilities().mayBuild) {
+            var padding = ability.getStatData(FestiveSledItem.ICE_PADDING);
+            freezeWater(level, rider, movement.normalize(), padding.getTemplate() == null ? 0.25 : padding.getValue());
         }
     }
 
-    private void freezeWater(ServerLevel level, ServerPlayer rider, Vec3 heading) {
+    void setBoostRequested(boolean requested) {
+        boostRequested = requested;
+        if (!requested) {
+            boostExhausted = false;
+        }
+    }
+
+    public boolean isBoosting() {
+        return entityData.get(BOOSTING);
+    }
+
+    float getSnowCharge() {
+        return entityData.get(SNOW_CHARGE);
+    }
+
+    float getSnowCapacity() {
+        return entityData.get(SNOW_CAPACITY);
+    }
+
+    @Override
+    protected void removePassenger(Entity passenger) {
+        super.removePassenger(passenger);
+        if (!level().isClientSide) {
+            setBoostRequested(false);
+            entityData.set(BOOSTING, false);
+            entityData.set(SNOW_CAPACITY, 0F);
+        }
+    }
+
+    private void updateBoost(ServerPlayer rider, AbilityData ability) {
+        if (ability == null || !ability.canPlayerUse(rider)) {
+            entityData.set(BOOSTING, false);
+            entityData.set(SNOW_CAPACITY, 0F);
+            return;
+        }
+
+        float capacity = (float) ability.getStatData(FestiveSledItem.SNOW_CAPACITY).getValue();
+        float recharge = (float) ability.getStatData(FestiveSledItem.SNOW_RECHARGE).getValue() / 20;
+        var component = ReliauifiedChristmas.SLED_SNOW_CHARGE.get();
+        var stored = relicStack.get(component);
+        long now = level().getGameTime();
+        long idleTicks = stored == null ? 0 : Math.max(0, now - stored.updatedAt() - 1);
+        float charge = stored == null ? capacity : Math.min(capacity, stored.units() + idleTicks * recharge);
+
+        boolean boosting = boostRequested && !boostExhausted && charge >= BOOST_COST_PER_TICK;
+        if (boostRequested && !boosting) {
+            boostExhausted = true;
+        }
+        charge = boosting ? charge - BOOST_COST_PER_TICK : Math.min(capacity, charge + recharge);
+
+        relicStack.set(component, new SledSnowCharge(charge, now));
+        entityData.set(SNOW_CAPACITY, capacity);
+        entityData.set(SNOW_CHARGE, charge);
+        entityData.set(BOOSTING, boosting);
+    }
+
+    private void freezeWater(ServerLevel level, ServerPlayer rider, Vec3 heading, double padding) {
         AABB bounds = getBoundingBox();
-        AABB path = bounds.inflate(0.25, 0, 0.25).expandTowards(heading);
+        AABB path = bounds.inflate(padding, 0, padding).expandTowards(heading);
         for (BlockPos pos : surfaceBlocks(path)) {
             if (!level.isInWorldBounds(pos) || !level.hasChunkAt(pos) || !level.getWorldBorder().isWithinBounds(pos)
                     || !level.getBlockState(pos).is(Blocks.WATER) || !level.getFluidState(pos.above()).isEmpty()

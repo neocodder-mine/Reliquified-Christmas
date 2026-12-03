@@ -12,5 +12,8 @@
   "item.reliauified_christmas.festive_sled": "Праздничные сани",
   "relics.description.festive_sled.description": "Поставьте сани ПКМ на землю и нажмите ПКМ по саням, чтобы сесть. Сани преодолевают ступени высотой до одного блока. Чтобы подобрать пустые сани, нажмите Shift + ПКМ.",
   "relics.description.festive_sled.ability.ice_trail": "Ледяной след",
-  "relics.description.festive_sled.ability.ice_trail.description": "Во время езды сани замораживают открытые участки воды на своём пути. На льду сани разгоняются и дольше скользят."
+  "relics.description.festive_sled.ability.ice_trail.description": "Сани едут по земле и рыхлому снегу со скоростью до %1$s блока/с. Во время езды они замораживают воду на пути с отступом до %2$s блока от краёв саней. На льду сани едут быстрее и дольше скользят.",
+  "relics.description.festive_sled.ability.ice_trail.experience_source.ride": "+1 опыта реликвии за каждые 8 блоков езды.",
+  "relics.description.festive_sled.ability.snow_boost": "Снежное ускорение",
+  "relics.description.festive_sled.ability.snow_boost.description": "Удерживайте клавишу спринта при езде вперёд, чтобы удвоить скорость. Сани хранят до %1$s снежных единиц. Ускорение тратит 10 ед./с, а в остальное время восстанавливается %2$s ед./с."
 }

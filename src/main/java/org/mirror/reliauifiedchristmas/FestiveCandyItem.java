@@ -114,7 +114,8 @@ final class FestiveCandyItem extends RelicItem {
                 if (bounds.stream().anyMatch(box -> !canPlace(level, box, occupied))) {
                     continue;
                 }
-                if (level.addFreshEntity(new FestiveCandyEntity(level, player, position, yaw, damage, lifetime))) {
+                var candy = new FestiveCandyEntity(level, player, position, ground.getBlockPos(), yaw, damage, lifetime);
+                if (level.addFreshEntity(candy)) {
                     occupied.addAll(bounds);
                     break;
                 }

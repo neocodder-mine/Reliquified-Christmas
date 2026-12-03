@@ -1,11 +1,16 @@
 package org.mirror.reliauifiedchristmas;
 
 import it.hurts.sskirillss.relics.utils.TargetingUtils;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -14,6 +19,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -31,6 +37,7 @@ final class FestiveCandyEntity extends Entity {
 
     private final CandyPart[] parts = new CandyPart[FestiveCandyModel.CUBES.size()];
     private UUID ownerId;
+    private BlockPos groundPos;
     private float damage;
 
     FestiveCandyEntity(EntityType<? extends FestiveCandyEntity> type, Level level) {
@@ -41,10 +48,11 @@ final class FestiveCandyEntity extends Entity {
         setId(ENTITY_COUNTER.getAndAdd(parts.length + 1) + 1);
     }
 
-    FestiveCandyEntity(ServerLevel level, Player owner, Vec3 position, float yaw, float damage, int lifetime) {
+    FestiveCandyEntity(ServerLevel level, Player owner, Vec3 position, BlockPos groundPos, float yaw, float damage, int lifetime) {
         this(ReliauifiedChristmas.FESTIVE_CANDY_ENTITY.get(), level);
         moveTo(position.x, position.y, position.z, yaw, 0);
         ownerId = owner.getUUID();
+        this.groundPos = groundPos.immutable();
         this.damage = damage;
         entityData.set(STARTED_AT, level.getGameTime());
         entityData.set(LIFETIME, lifetime);
@@ -87,14 +95,45 @@ final class FestiveCandyEntity extends Entity {
     @Override
     public void tick() {
         super.tick();
-        if (level() instanceof ServerLevel && elapsedTicks() >= entityData.get(LIFETIME)) {
-            discard();
-            return;
+        ServerLevel serverLevel = level() instanceof ServerLevel server ? server : null;
+        if (serverLevel != null) {
+            long age = elapsedTicks();
+            int lifetime = entityData.get(LIFETIME);
+            if (age >= lifetime) {
+                discard();
+                return;
+            }
+            playGroundEffects(serverLevel, age, lifetime);
         }
 
         AABB contact = updateParts();
-        if (contact != null && level() instanceof ServerLevel serverLevel) {
+        if (contact != null && serverLevel != null) {
             damageContacts(serverLevel, contact.inflate(CONTACT_MARGIN));
+        }
+    }
+
+    private void playGroundEffects(ServerLevel level, long age, int lifetime) {
+        int animationLength = FestiveCandyModel.ANIMATION_TICKS;
+        long phaseTick = age < animationLength ? age : age - (lifetime - animationLength);
+        if (phaseTick < 0 || phaseTick % 3 != 1) {
+            return;
+        }
+
+        BlockPos ground = groundPos != null ? groundPos : BlockPos.containing(getX(), getY() - 0.01, getZ());
+        if (!level.hasChunkAt(ground)) {
+            return;
+        }
+        var state = level.getBlockState(ground);
+        if (state.isAir()) {
+            return;
+        }
+
+        var debris = new BlockParticleOption(ParticleTypes.BLOCK, state).setPos(ground);
+        level.sendParticles(debris, getX(), getY() + 0.08, getZ(), 5, 0.32, 0.04, 0.32, 0.11);
+        if (phaseTick % 6 == 1) {
+            var sound = state.is(BlockTags.DIRT) ? SoundType.GRASS : state.getSoundType(level, ground, this);
+            float pitch = sound.getPitch() * (0.95F + random.nextFloat() * 0.1F);
+            level.playSound(null, getX(), getY(), getZ(), sound.getBreakSound(), SoundSource.BLOCKS, 0.45F * sound.getVolume(), pitch);
         }
     }
 
@@ -177,6 +216,9 @@ final class FestiveCandyEntity extends Entity {
         if (ownerId != null) {
             tag.putUUID("Owner", ownerId);
         }
+        if (groundPos != null) {
+            tag.putLong("Ground", groundPos.asLong());
+        }
         tag.putFloat("Damage", damage);
         tag.putLong("StartedAt", entityData.get(STARTED_AT));
         tag.putInt("Lifetime", entityData.get(LIFETIME));
@@ -185,6 +227,7 @@ final class FestiveCandyEntity extends Entity {
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
         ownerId = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
+        groundPos = tag.contains("Ground") ? BlockPos.of(tag.getLong("Ground")) : null;
         damage = tag.getFloat("Damage");
         entityData.set(STARTED_AT, tag.getLong("StartedAt"));
         entityData.set(LIFETIME, tag.getInt("Lifetime"));

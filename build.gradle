@@ -5,7 +5,7 @@ plugins {
 
 group = 'org.mirror.reliauifiedchristmas'
 version = mod_version
-base.archivesName = mod_id
+base.archivesName = rootProject.name
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 

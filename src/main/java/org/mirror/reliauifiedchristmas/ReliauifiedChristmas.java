@@ -50,6 +50,7 @@ public final class ReliauifiedChristmas {
     static final Supplier<SantaSackItem> SANTA_SACK = ITEMS.register("santa_sack", SantaSackItem::new);
     static final Supplier<ElfBootsItem> ELF_BOOTS = ITEMS.register("elf_boots", ElfBootsItem::new);
     static final Supplier<GingerbreadBeltItem> GINGERBREAD_BELT = ITEMS.register("gingerbread_belt", GingerbreadBeltItem::new);
+    static final Supplier<NewYearAmuletItem> NEW_YEAR_AMULET = ITEMS.register("new_year_amulet", NewYearAmuletItem::new);
     static final Supplier<FestiveCandyItem> FESTIVE_CANDY = ITEMS.register("festive_candy", FestiveCandyItem::new);
     static final Supplier<FestiveSledItem> FESTIVE_SLED = ITEMS.register("festive_sled", FestiveSledItem::new);
     static final Supplier<ScalingModel> SNOW_GLOBE_DAMAGE =

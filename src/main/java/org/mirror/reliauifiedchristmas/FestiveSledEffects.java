@@ -6,6 +6,7 @@ import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
@@ -21,8 +22,8 @@ import java.util.Map;
 
 @EventBusSubscriber(modid = ReliauifiedChristmas.MOD_ID, value = Dist.CLIENT)
 final class FestiveSledEffects {
-    private static final ResourceLocation RIDE_SOUND =
-            ResourceLocation.fromNamespaceAndPath(ReliauifiedChristmas.MOD_ID, "festive_sled.ride");
+    private static final SoundEvent RIDE_SOUND = SoundEvent.createVariableRangeEvent(
+            ResourceLocation.fromNamespaceAndPath(ReliauifiedChristmas.MOD_ID, "festive_sled.ride"));
     private static final Map<FestiveSledEntity, RideSound> RIDE_SOUNDS = new HashMap<>();
 
     @SubscribeEvent

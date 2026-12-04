@@ -10,8 +10,11 @@ import it.hurts.sskirillss.relics.init.RelicsScalingModels;
 import it.hurts.sskirillss.relics.items.relics.base.WearableRelicItem;
 import it.hurts.sskirillss.relics.items.relics.base.data.RelicAttributeModifier;
 import it.hurts.sskirillss.relics.utils.RelicStacks;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -19,16 +22,22 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import top.theillusivec4.curios.api.SlotContext;
 
 @EventBusSubscriber(modid = ReliauifiedChristmas.MOD_ID)
-final class ElfBootsItem extends WearableRelicItem {
+public final class ElfBootsItem extends WearableRelicItem {
     private static final String ABILITY = "elf_stride";
     private static final String SPEED = "speed";
     private static final String JUMP_HEIGHT = "jump_height";
+    private static final String MAX_HEIGHT = "max_height";
+    private static final String GIANT_GROWTH = "giant_growth";
     private static final String JUMP = "jump";
     private static final String FEET_SLOT = "feet";
     private static final float ELF_SCALE_BONUS = 1F / Player.STANDING_DIMENSIONS.height() - 1F;
+    private static final ResourceLocation GROWTH_MODIFIER = ResourceLocation.fromNamespaceAndPath(
+            ReliauifiedChristmas.MOD_ID, "elf_boots_growth");
+    private static final double SCALE_STEP = 0.2 / Player.STANDING_DIMENSIONS.height();
     private static final double BASE_JUMP_HEIGHT = jumpHeight(LivingEntity.BASE_JUMP_POWER);
 
     @Override
@@ -46,6 +55,13 @@ final class ElfBootsItem extends WearableRelicItem {
                                 .levelContributionRankModifier(0.24)
                                 .stat(bonusStat(SPEED))
                                 .stat(bonusStat(JUMP_HEIGHT))
+                                .stat(AbilityStatTemplate.builder(MAX_HEIGHT)
+                                        .initialValue(5, 6)
+                                        .targetValue(RelicsScalingModels.ADDITIVE.get(), 25)
+                                        .thresholdValue(5, 25)
+                                        .formatValue(value -> Math.round(value * 100) / 100D)
+                                        .build())
+                                .rankModifier(2, GIANT_GROWTH)
                                 .experienceSources(ExperienceSourcesTemplate.builder().source(JUMP).build())
                                 .build())
                         .build())
@@ -77,6 +93,58 @@ final class ElfBootsItem extends WearableRelicItem {
                 .attribute(new RelicAttributeModifier.Modifier(Attributes.MOVEMENT_SPEED, speed, operation))
                 .attribute(new RelicAttributeModifier.Modifier(Attributes.JUMP_STRENGTH, jumpStrengthBonus(jumpHeight), operation))
                 .build();
+    }
+
+    public static boolean hasGrowthModifier(Player player) {
+        var scale = player.getAttribute(Attributes.SCALE);
+        return scale != null && scale.hasModifier(GROWTH_MODIFIER);
+    }
+
+    @SubscribeEvent
+    static void updateGrowth(PlayerTickEvent.Pre event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+
+        var scale = player.getAttribute(Attributes.SCALE);
+        var previous = scale.getModifier(GROWTH_MODIFIER);
+        boolean growing = player.isShiftKeyDown();
+        if (!growing && previous == null) {
+            return;
+        }
+
+        Pose pose = player.getPose();
+        var equipped = player.isAlive() && !player.isSpectator() && !player.isPassenger()
+                && (pose == Pose.STANDING || pose == Pose.CROUCHING)
+                ? RelicStacks.of(player, ReliauifiedChristmas.ELF_BOOTS.get(), ABILITY)
+                        .withRank(GIANT_GROWTH).getController()
+                : null;
+        if (equipped == null) {
+            scale.removeModifier(GROWTH_MODIFIER);
+            return;
+        }
+
+        double currentScale = scale.getValue();
+        double normalScale = previous == null ? currentScale : currentScale / (1 + previous.amount());
+        double maxScale = equipped.ability().getStatData(MAX_HEIGHT).getValue() / Player.STANDING_DIMENSIONS.height();
+        double targetScale = growing ? Math.max(normalScale, maxScale) : normalScale;
+        double nextScale = currentScale < targetScale
+                ? Math.min(currentScale + SCALE_STEP, targetScale)
+                : Math.max(currentScale - SCALE_STEP, targetScale);
+        if (nextScale <= normalScale) {
+            scale.removeModifier(GROWTH_MODIFIER);
+            return;
+        }
+        if (Math.abs(nextScale - currentScale) < 1.0E-6) {
+            return;
+        }
+        if (nextScale > currentScale && !player.level().noBlockCollision(player,
+                Player.STANDING_DIMENSIONS.scale((float) nextScale).makeBoundingBox(player.position()).deflate(1.0E-6))) {
+            return;
+        }
+
+        scale.addOrUpdateTransientModifier(new AttributeModifier(
+                GROWTH_MODIFIER, nextScale / normalScale - 1, Operation.ADD_MULTIPLIED_TOTAL));
     }
 
     @SubscribeEvent

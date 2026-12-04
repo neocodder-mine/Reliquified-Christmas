@@ -37,7 +37,8 @@ public final class ElfBootsItem extends WearableRelicItem {
     private static final float ELF_SCALE_BONUS = 1F / Player.STANDING_DIMENSIONS.height() - 1F;
     private static final ResourceLocation GROWTH_MODIFIER = ResourceLocation.fromNamespaceAndPath(
             ReliauifiedChristmas.MOD_ID, "elf_boots_growth");
-    private static final double SCALE_STEP = 0.2 / Player.STANDING_DIMENSIONS.height();
+    private static final double GROWTH_SCALE_STEP = 0.08 / Player.STANDING_DIMENSIONS.height();
+    private static final double SHRINK_SCALE_STEP = 0.2 / Player.STANDING_DIMENSIONS.height();
     private static final double BASE_JUMP_HEIGHT = jumpHeight(LivingEntity.BASE_JUMP_POWER);
 
     @Override
@@ -129,8 +130,8 @@ public final class ElfBootsItem extends WearableRelicItem {
         double maxScale = equipped.ability().getStatData(MAX_HEIGHT).getValue() / Player.STANDING_DIMENSIONS.height();
         double targetScale = growing ? Math.max(normalScale, maxScale) : normalScale;
         double nextScale = currentScale < targetScale
-                ? Math.min(currentScale + SCALE_STEP, targetScale)
-                : Math.max(currentScale - SCALE_STEP, targetScale);
+                ? Math.min(currentScale + GROWTH_SCALE_STEP, targetScale)
+                : Math.max(currentScale - SHRINK_SCALE_STEP, targetScale);
         if (nextScale <= normalScale) {
             scale.removeModifier(GROWTH_MODIFIER);
             return;

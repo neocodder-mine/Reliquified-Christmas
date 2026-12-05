@@ -33,6 +33,7 @@ final class SnowGlobeItem extends RelicItem {
     @Override
     public RelicTemplate constructDefaultRelicTemplate() {
         return super.constructDefaultRelicTemplate().toBuilder()
+                .loot(ReliauifiedChristmas.chestLoot())
                 .activeContainers(RelicsRelicContainers.HANDS.get())
                 .abilities(AbilitiesTemplate.builder()
                         .ability(AbilityTemplate.builder(ABILITY)

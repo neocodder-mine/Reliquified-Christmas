@@ -2,6 +2,8 @@ package org.mirror.reliauifiedchristmas;
 
 import it.hurts.sskirillss.relics.api.scaling_models.ScalingModel;
 import it.hurts.sskirillss.relics.init.RelicsRegistries;
+import it.hurts.sskirillss.relics.items.relics.base.data.loot.LootTemplate;
+import it.hurts.sskirillss.relics.items.relics.base.data.loot.misc.LootEntries;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.core.component.DataComponentType;
@@ -78,6 +80,10 @@ public final class ReliauifiedChristmas {
             () -> EntityType.Builder.<FestiveCandyEntity>of(FestiveCandyEntity::new, MobCategory.MISC)
                     .sized(5.5F, 5.5F).clientTrackingRange(10).fireImmune().noSummon()
                     .build(MOD_ID + ":festive_candy"));
+
+    static LootTemplate chestLoot() {
+        return LootTemplate.builder().entry(LootEntries.WILDCARD).build();
+    }
 
     public ReliauifiedChristmas(IEventBus modBus) {
         ITEMS.register(modBus);

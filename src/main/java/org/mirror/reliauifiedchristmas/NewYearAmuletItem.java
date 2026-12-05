@@ -33,6 +33,7 @@ final class NewYearAmuletItem extends WearableRelicItem {
     @Override
     public RelicTemplate constructDefaultRelicTemplate() {
         return super.constructDefaultRelicTemplate().toBuilder()
+                .loot(ReliauifiedChristmas.chestLoot())
                 .activeContainers(RelicsRelicContainers.CURIOS.get())
                 .abilities(AbilitiesTemplate.builder()
                         .ability(AbilityTemplate.builder(ABILITY)

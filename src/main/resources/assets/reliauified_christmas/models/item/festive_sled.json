@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "reliauified_christmas:item/festive_sled"
+  },
+  "overrides": [
+    {
+      "predicate": { "relics:flawless": 1 },
+      "model": "reliauified_christmas:item/festive_sled_flawless"
+    }
+  ]
+}

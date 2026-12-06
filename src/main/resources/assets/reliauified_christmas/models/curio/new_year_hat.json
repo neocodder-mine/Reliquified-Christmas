@@ -5,7 +5,7 @@
   "emissive_ambient": false,
   "flip_v": true,
   "textures": {
-    "particle": "reliauified_christmas:curio/new_year_hat",
-    "layer0": "reliauified_christmas:curio/new_year_hat"
+    "particle": "reliauified_christmas:item/curio/new_year_hat",
+    "layer0": "reliauified_christmas:item/curio/new_year_hat"
   }
 }

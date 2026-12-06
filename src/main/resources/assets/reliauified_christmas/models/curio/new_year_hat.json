@@ -1,0 +1,11 @@
+{
+  "loader": "neoforge:obj",
+  "model": "reliauified_christmas:models/curio/new_year_hat.obj",
+  "automatic_culling": false,
+  "emissive_ambient": false,
+  "flip_v": true,
+  "textures": {
+    "particle": "reliauified_christmas:curio/new_year_hat",
+    "layer0": "reliauified_christmas:curio/new_year_hat"
+  }
+}

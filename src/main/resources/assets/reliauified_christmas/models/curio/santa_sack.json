@@ -1,0 +1,11 @@
+{
+  "loader": "neoforge:obj",
+  "model": "reliauified_christmas:models/curio/santa_sack.obj",
+  "automatic_culling": false,
+  "emissive_ambient": false,
+  "flip_v": true,
+  "textures": {
+    "particle": "reliauified_christmas:curio/santa_sack",
+    "layer0": "reliauified_christmas:curio/santa_sack"
+  }
+}

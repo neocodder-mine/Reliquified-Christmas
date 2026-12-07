@@ -1,0 +1,49 @@
+{
+  "loader": "neoforge:obj",
+  "model": "reliauified_christmas:models/item/snow_globe_hand.obj",
+  "automatic_culling": false,
+  "emissive_ambient": false,
+  "flip_v": true,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "reliauified_christmas:item/snow_globe_hand",
+    "layer0": "reliauified_christmas:item/snow_globe_hand",
+    "layer1": "reliauified_christmas:item/snow_globe_glass"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        35,
+        0
+      ],
+      "translation": [
+        0,
+        2,
+        0
+      ],
+      "scale": [
+        0.24,
+        0.24,
+        0.24
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        8,
+        30,
+        0
+      ],
+      "translation": [
+        0,
+        1.3,
+        0
+      ],
+      "scale": [
+        0.28,
+        0.28,
+        0.28
+      ]
+    }
+  }
+}

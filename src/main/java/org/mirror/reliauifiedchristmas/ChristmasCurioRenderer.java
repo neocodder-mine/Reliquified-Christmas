@@ -29,6 +29,7 @@ import java.util.function.Supplier;
 @EventBusSubscriber(modid = ReliauifiedChristmas.MOD_ID, value = Dist.CLIENT)
 enum ChristmasCurioRenderer implements ICurioRenderer {
     AMULET(ReliauifiedChristmas.NEW_YEAR_AMULET, "new_year_amulet"),
+    BELT(ReliauifiedChristmas.GINGERBREAD_BELT, "gingerbread_belt"),
     SACK(ReliauifiedChristmas.SANTA_SACK, "santa_sack"),
     BOOTS(ReliauifiedChristmas.ELF_BOOTS, "elf_boots"),
     HAT(ReliauifiedChristmas.NEW_YEAR_HAT, "new_year_hat");
@@ -68,7 +69,7 @@ enum ChristmasCurioRenderer implements ICurioRenderer {
 
         var mesh = BakedModelRenderable.of(model);
         switch (this) {
-            case AMULET, SACK -> renderPart(humanoid.body, mesh, pose, buffers, light, partialTick);
+            case AMULET, BELT, SACK -> renderPart(humanoid.body, mesh, pose, buffers, light, partialTick);
             case BOOTS -> {
                 renderPart(humanoid.leftLeg, mesh, pose, buffers, light, partialTick);
                 renderPart(humanoid.rightLeg, mesh, pose, buffers, light, partialTick);

@@ -1,0 +1,12 @@
+{
+  "loader": "neoforge:obj",
+  "model": "reliauified_christmas:models/curio/gingerbread_belt.obj",
+  "automatic_culling": false,
+  "emissive_ambient": false,
+  "flip_v": true,
+  "textures": {
+    "particle": "reliauified_christmas:item/curio/gingerbread_belt",
+    "layer0": "reliauified_christmas:item/curio/gingerbread_belt",
+    "layer1": "reliauified_christmas:item/curio/new_year_amulet"
+  }
+}

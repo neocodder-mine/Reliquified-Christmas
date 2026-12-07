@@ -23,5 +23,13 @@
     "thirdperson_lefthand": {
       "parent": "reliauified_christmas:item/snow_globe_hand"
     }
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "reliauified_christmas:snow_globe_cooldown": 1
+      },
+      "model": "reliauified_christmas:item/snow_globe_recharging"
+    }
+  ]
 }

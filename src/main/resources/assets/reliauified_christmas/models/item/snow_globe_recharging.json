@@ -1,0 +1,27 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
+  "textures": {
+    "particle": "reliauified_christmas:item/snow_globe"
+  },
+  "base": {
+    "parent": "minecraft:item/generated",
+    "textures": {
+      "layer0": "reliauified_christmas:item/snow_globe"
+    }
+  },
+  "perspectives": {
+    "firstperson_righthand": {
+      "loader": "neoforge:empty"
+    },
+    "firstperson_lefthand": {
+      "loader": "neoforge:empty"
+    },
+    "thirdperson_righthand": {
+      "loader": "neoforge:empty"
+    },
+    "thirdperson_lefthand": {
+      "loader": "neoforge:empty"
+    }
+  }
+}

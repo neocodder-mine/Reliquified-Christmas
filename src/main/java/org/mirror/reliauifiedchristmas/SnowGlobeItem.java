@@ -73,6 +73,7 @@ final class SnowGlobeItem extends RelicItem {
         }
 
         player.getCooldowns().addCooldown(this, duration);
+        player.setData(ReliauifiedChristmas.SNOW_GLOBE_COOLDOWN_END.get(), level.getGameTime() + duration);
         relic.getLevelingData().addExperience(ABILITY, THROW, 12);
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.SNOWBALL_THROW, SoundSource.PLAYERS, 0.5F, 1.0F);

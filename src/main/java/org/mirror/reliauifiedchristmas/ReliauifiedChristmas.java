@@ -5,9 +5,9 @@ import it.hurts.sskirillss.relics.init.RelicsRegistries;
 import it.hurts.sskirillss.relics.items.relics.base.data.loot.LootTemplate;
 import it.hurts.sskirillss.relics.items.relics.base.data.loot.misc.LootEntries;
 import net.minecraft.client.renderer.entity.NoopRenderer;
-import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.neoforged.api.distmarker.Dist;
@@ -42,6 +42,8 @@ public final class ReliauifiedChristmas {
             DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, MOD_ID);
     static final Supplier<AttachmentType<Map<UUID, Long>>> CANDY_HIT_TIMES = ATTACHMENTS.register(
             "candy_hit_times", () -> AttachmentType.<Map<UUID, Long>>builder(() -> new HashMap<>()).build());
+    static final Supplier<AttachmentType<Long>> SNOW_GLOBE_COOLDOWN_END = ATTACHMENTS.register(
+            "snow_globe_cooldown_end", () -> AttachmentType.builder(() -> 0L).sync(ByteBufCodecs.VAR_LONG).build());
     static final Supplier<AttachmentType<GingerbreadBeltItem.AppliedShield>> GINGERBREAD_SHIELD = ATTACHMENTS.register(
             "gingerbread_shield", () -> AttachmentType.builder(() -> GingerbreadBeltItem.AppliedShield.EMPTY)
                     .serialize(GingerbreadBeltItem.AppliedShield.CODEC, shield -> shield.points() > 0).build());
@@ -98,7 +100,7 @@ public final class ReliauifiedChristmas {
     public static final class ClientRenderers {
         @SubscribeEvent
         public static void register(EntityRenderersEvent.RegisterRenderers event) {
-            event.registerEntityRenderer(THROWN_SNOW_GLOBE.get(), ThrownItemRenderer::new);
+            event.registerEntityRenderer(THROWN_SNOW_GLOBE.get(), ThrownSnowGlobeRenderer::new);
             event.registerEntityRenderer(SNOW_CLOUD.get(), NoopRenderer::new);
             event.registerEntityRenderer(FESTIVE_SLED_ENTITY.get(), FestiveSledRenderer::new);
             event.registerEntityRenderer(FESTIVE_CANDY_ENTITY.get(), FestiveCandyRenderer::new);

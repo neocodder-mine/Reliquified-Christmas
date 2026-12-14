@@ -48,6 +48,7 @@ public final class NewYearHatItem extends WearableRelicItem {
                 .activeContainers(RelicsRelicContainers.CURIOS.get())
                 .abilities(AbilitiesTemplate.builder()
                         .ability(AbilityTemplate.builder(ABILITY)
+                                .research(ReliauifiedChristmas.relicResearch())
                                 .levelContribution(10)
                                 .levelContributionRankModifier(0.24)
                                 .stat(bonus(MINING_SPEED, 0.22, 0.25, 0.50))

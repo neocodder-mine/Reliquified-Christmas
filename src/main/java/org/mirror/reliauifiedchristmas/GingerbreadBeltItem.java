@@ -53,6 +53,7 @@ final class GingerbreadBeltItem extends WearableRelicItem {
                 .activeContainers(RelicsRelicContainers.CURIOS.get())
                 .abilities(AbilitiesTemplate.builder()
                         .ability(AbilityTemplate.builder(ABILITY)
+                                .research(ReliauifiedChristmas.relicResearch())
                                 .levelContribution(10)
                                 .levelContributionRankModifier(0.24)
                                 .stat(AbilityStatTemplate.builder(ABSORPTION)

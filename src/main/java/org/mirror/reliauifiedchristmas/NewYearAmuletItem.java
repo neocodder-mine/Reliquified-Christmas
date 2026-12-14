@@ -37,6 +37,7 @@ final class NewYearAmuletItem extends WearableRelicItem {
                 .activeContainers(RelicsRelicContainers.CURIOS.get())
                 .abilities(AbilitiesTemplate.builder()
                         .ability(AbilityTemplate.builder(ABILITY)
+                                .research(ReliauifiedChristmas.relicResearch())
                                 .levelContribution(10)
                                 .levelContributionRankModifier(0.24)
                                 .stat(stat(INTERVAL, 180, 160, 80))

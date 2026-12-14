@@ -5,6 +5,7 @@ import it.hurts.sskirillss.relics.init.RelicsRegistries;
 import it.hurts.sskirillss.relics.items.relics.base.data.loot.LootEntry;
 import it.hurts.sskirillss.relics.items.relics.base.data.loot.LootTemplate;
 import it.hurts.sskirillss.relics.items.relics.base.data.loot.misc.LootEntries;
+import it.hurts.sskirillss.relics.items.relics.base.data.research.ResearchTemplate;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -95,6 +96,13 @@ public final class ReliauifiedChristmas {
                 .weight(wildcard.getWeight())
                 .build();
         return LootTemplate.builder().entry(regular, frost).build();
+    }
+
+    static ResearchTemplate relicResearch() {
+        return ResearchTemplate.builder()
+                .star(0, 9, 3).star(1, 9, 26).star(2, 2, 17).star(3, 9, 17).star(4, 16, 17)
+                .link(0, 3).link(3, 2).link(3, 4).link(3, 1)
+                .build();
     }
 
     public ReliauifiedChristmas(IEventBus modBus) {

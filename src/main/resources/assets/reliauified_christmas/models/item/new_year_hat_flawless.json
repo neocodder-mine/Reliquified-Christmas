@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "reliauified_christmas:item/new_year_hat_flawless"
-  }
-}

@@ -2,6 +2,7 @@ package org.mirror.reliauifiedchristmas;
 
 import it.hurts.sskirillss.relics.api.scaling_models.ScalingModel;
 import it.hurts.sskirillss.relics.init.RelicsRegistries;
+import it.hurts.sskirillss.relics.items.relics.base.data.loot.LootEntry;
 import it.hurts.sskirillss.relics.items.relics.base.data.loot.LootTemplate;
 import it.hurts.sskirillss.relics.items.relics.base.data.loot.misc.LootEntries;
 import net.minecraft.client.renderer.entity.NoopRenderer;
@@ -84,7 +85,16 @@ public final class ReliauifiedChristmas {
                     .build(MOD_ID + ":festive_candy"));
 
     static LootTemplate chestLoot() {
-        return LootTemplate.builder().entry(LootEntries.WILDCARD).build();
+        var wildcard = LootEntries.WILDCARD;
+        var frost = LootEntries.FROST;
+        String nonSnowyBiome = "(?!(?:" + String.join("|", frost.getBiomes()) + ")$).*";
+        var regular = LootEntry.builder()
+                .dimensions(wildcard.getDimensions())
+                .tables(wildcard.getTables())
+                .biome(nonSnowyBiome)
+                .weight(wildcard.getWeight())
+                .build();
+        return LootTemplate.builder().entry(regular, frost).build();
     }
 
     public ReliauifiedChristmas(IEventBus modBus) {

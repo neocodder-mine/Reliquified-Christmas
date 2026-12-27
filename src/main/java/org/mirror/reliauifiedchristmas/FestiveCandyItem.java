@@ -10,6 +10,7 @@ import it.hurts.sskirillss.relics.api.relics.abilities.targeting.SelectorType;
 import it.hurts.sskirillss.relics.init.RelicsRelicContainers;
 import it.hurts.sskirillss.relics.init.RelicsScalingModels;
 import it.hurts.sskirillss.relics.items.relics.base.RelicItem;
+import it.hurts.sskirillss.relics.items.relics.base.data.research.ResearchTemplate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -49,7 +50,14 @@ final class FestiveCandyItem extends RelicItem {
                 .activeContainers(RelicsRelicContainers.HANDS.get())
                 .abilities(AbilitiesTemplate.builder()
                         .ability(AbilityTemplate.builder(ABILITY)
-                                .research(ReliauifiedChristmas.relicResearch())
+                                .research(ResearchTemplate.builder()
+                                        .star(0, 4, 9).star(1, 8, 5).star(2, 12, 4).star(3, 14, 8)
+                                        .star(4, 13, 15).star(5, 13, 23).star(6, 7, 23).star(7, 3, 18)
+                                        .star(8, 3, 14).star(9, 18, 23).star(10, 18, 15)
+                                        .link(0, 1).link(1, 2).link(2, 3).link(3, 4)
+                                        .link(4, 5).link(5, 6).link(6, 7).link(7, 8)
+                                        .link(5, 9).link(9, 10)
+                                        .build())
                                 .levelContribution(10)
                                 .levelContributionRankModifier(0.24)
                                 .targeting(AbilityTargetingTemplate.builder(SelectorType.HARMFUL).build())

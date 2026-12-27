@@ -9,6 +9,7 @@ import it.hurts.sskirillss.relics.init.RelicsRelicContainers;
 import it.hurts.sskirillss.relics.init.RelicsScalingModels;
 import it.hurts.sskirillss.relics.items.relics.base.WearableRelicItem;
 import it.hurts.sskirillss.relics.items.relics.base.data.RelicAttributeModifier;
+import it.hurts.sskirillss.relics.items.relics.base.data.research.ResearchTemplate;
 import it.hurts.sskirillss.relics.utils.RelicStacks;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
@@ -48,7 +49,14 @@ public final class NewYearHatItem extends WearableRelicItem {
                 .activeContainers(RelicsRelicContainers.CURIOS.get())
                 .abilities(AbilitiesTemplate.builder()
                         .ability(AbilityTemplate.builder(ABILITY)
-                                .research(ReliauifiedChristmas.relicResearch())
+                                .research(ResearchTemplate.builder()
+                                        .star(0, 2, 17).star(1, 8, 16).star(2, 13, 16).star(3, 18, 14)
+                                        .star(4, 16, 8).star(5, 11, 4).star(6, 6, 9).star(7, 10, 23)
+                                        .star(8, 5, 26).star(9, 15, 26)
+                                        .link(0, 1).link(1, 2).link(2, 3).link(3, 4)
+                                        .link(4, 5).link(5, 6).link(6, 0).link(1, 7)
+                                        .link(7, 8).link(7, 9)
+                                        .build())
                                 .levelContribution(10)
                                 .levelContributionRankModifier(0.24)
                                 .stat(bonus(MINING_SPEED, 0.22, 0.25, 0.50))

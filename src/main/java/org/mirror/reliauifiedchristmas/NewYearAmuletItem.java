@@ -8,6 +8,7 @@ import it.hurts.sskirillss.relics.api.relics.abilities.stats.AbilityStatTemplate
 import it.hurts.sskirillss.relics.init.RelicsRelicContainers;
 import it.hurts.sskirillss.relics.init.RelicsScalingModels;
 import it.hurts.sskirillss.relics.items.relics.base.WearableRelicItem;
+import it.hurts.sskirillss.relics.items.relics.base.data.research.ResearchTemplate;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -37,7 +38,14 @@ final class NewYearAmuletItem extends WearableRelicItem {
                 .activeContainers(RelicsRelicContainers.CURIOS.get())
                 .abilities(AbilitiesTemplate.builder()
                         .ability(AbilityTemplate.builder(ABILITY)
-                                .research(ReliauifiedChristmas.relicResearch())
+                                .research(ResearchTemplate.builder()
+                                        .star(0, 5, 4).star(1, 3, 10).star(2, 6, 14).star(3, 11, 12)
+                                        .star(4, 16, 7).star(5, 19, 13).star(6, 14, 17).star(7, 10, 22)
+                                        .star(8, 6, 19).star(9, 11, 27)
+                                        .link(0, 1).link(1, 2).link(2, 3).link(3, 4)
+                                        .link(4, 5).link(5, 6).link(6, 7).link(7, 8)
+                                        .link(8, 2).link(7, 9).link(3, 6)
+                                        .build())
                                 .levelContribution(10)
                                 .levelContributionRankModifier(0.24)
                                 .stat(stat(INTERVAL, 180, 160, 80))

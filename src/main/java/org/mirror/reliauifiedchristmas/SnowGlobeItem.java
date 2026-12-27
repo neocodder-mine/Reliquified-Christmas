@@ -10,6 +10,7 @@ import it.hurts.sskirillss.relics.api.relics.abilities.targeting.SelectorType;
 import it.hurts.sskirillss.relics.api.scaling_models.ScalingModel;
 import it.hurts.sskirillss.relics.init.RelicsRelicContainers;
 import it.hurts.sskirillss.relics.items.relics.base.RelicItem;
+import it.hurts.sskirillss.relics.items.relics.base.data.research.ResearchTemplate;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -36,7 +37,14 @@ final class SnowGlobeItem extends RelicItem {
                 .activeContainers(RelicsRelicContainers.HANDS.get())
                 .abilities(AbilitiesTemplate.builder()
                         .ability(AbilityTemplate.builder(ABILITY)
-                                .research(ReliauifiedChristmas.relicResearch())
+                                .research(ResearchTemplate.builder()
+                                        .star(0, 2, 11).star(1, 6, 8).star(2, 10, 4).star(3, 15, 8)
+                                        .star(4, 19, 11).star(5, 10, 11).star(6, 10, 19).star(7, 6, 19)
+                                        .star(8, 14, 19).star(9, 10, 23)
+                                        .link(0, 1).link(1, 2).link(2, 3).link(3, 4)
+                                        .link(4, 5).link(5, 0).link(5, 6).link(6, 7)
+                                        .link(6, 8).link(6, 9)
+                                        .build())
                                 .levelContribution(10)
                                 .levelContributionRankModifier(0.24)
                                 .targeting(AbilityTargetingTemplate.builder(SelectorType.HARMFUL).build())

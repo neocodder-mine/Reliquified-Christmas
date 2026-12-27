@@ -27,9 +27,22 @@
   "overrides": [
     {
       "predicate": {
+        "relics:flawless": 1
+      },
+      "model": "reliauified_christmas:item/snow_globe_flawless"
+    },
+    {
+      "predicate": {
         "reliauified_christmas:snow_globe_cooldown": 1
       },
       "model": "reliauified_christmas:item/snow_globe_recharging"
+    },
+    {
+      "predicate": {
+        "reliauified_christmas:snow_globe_cooldown": 1,
+        "relics:flawless": 1
+      },
+      "model": "reliauified_christmas:item/snow_globe_recharging_flawless"
     }
   ]
 }

@@ -30,7 +30,7 @@ dependencies {
     runtimeOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}"
 
     // Relics requires ShatterLib, which requires Architectury.
-    runtimeOnly 'maven.modrinth:shatterbyte-lib:aIleBDMN'
+    implementation 'maven.modrinth:shatterbyte-lib:aIleBDMN'
     runtimeOnly 'curse.maven:architectury-api-419699:5472559'
 }
 

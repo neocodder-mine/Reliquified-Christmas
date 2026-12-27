@@ -9,6 +9,7 @@ import it.hurts.sskirillss.relics.api.relics.abilities.stats.AbilityStatTemplate
 import it.hurts.sskirillss.relics.init.RelicsRelicContainers;
 import it.hurts.sskirillss.relics.init.RelicsScalingModels;
 import it.hurts.sskirillss.relics.items.relics.base.WearableRelicItem;
+import it.hurts.sskirillss.relics.items.relics.base.data.research.ResearchTemplate;
 import it.hurts.sskirillss.relics.utils.RelicStacks;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -53,7 +54,14 @@ final class GingerbreadBeltItem extends WearableRelicItem {
                 .activeContainers(RelicsRelicContainers.CURIOS.get())
                 .abilities(AbilitiesTemplate.builder()
                         .ability(AbilityTemplate.builder(ABILITY)
-                                .research(ReliauifiedChristmas.relicResearch())
+                                .research(ResearchTemplate.builder()
+                                        .star(0, 10, 5).star(1, 4, 9).star(2, 3, 15).star(3, 6, 21)
+                                        .star(4, 10, 27).star(5, 15, 21).star(6, 18, 15).star(7, 17, 9)
+                                        .star(8, 10, 13).star(9, 10, 18)
+                                        .link(0, 1).link(1, 2).link(2, 3).link(3, 4)
+                                        .link(4, 5).link(5, 6).link(6, 7).link(7, 0)
+                                        .link(1, 8).link(7, 8).link(8, 9).link(9, 4)
+                                        .build())
                                 .levelContribution(10)
                                 .levelContributionRankModifier(0.24)
                                 .stat(AbilityStatTemplate.builder(ABSORPTION)

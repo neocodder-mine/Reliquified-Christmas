@@ -1,6 +1,7 @@
 package org.mirror.reliauifiedchristmas;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import it.hurts.sskirillss.relics.api.relics.IRelicItem;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -10,7 +11,9 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
@@ -36,11 +39,17 @@ enum ChristmasCurioRenderer implements ICurioRenderer {
 
     private final Supplier<? extends Item> item;
     private final ModelResourceLocation model;
+    private final ModelResourceLocation flawlessModel;
     private final BakedModelRenderable.Context modelContext = new BakedModelRenderable.Context(ModelData.EMPTY);
 
     ChristmasCurioRenderer(Supplier<? extends Item> item, String id) {
         this.item = item;
-        this.model = ModelResourceLocation.standalone(
+        this.model = model(id);
+        this.flawlessModel = model(id + "_flawless");
+    }
+
+    private static ModelResourceLocation model(String id) {
+        return ModelResourceLocation.standalone(
                 ResourceLocation.fromNamespaceAndPath(ReliauifiedChristmas.MOD_ID, "curio/" + id));
     }
 
@@ -48,6 +57,7 @@ enum ChristmasCurioRenderer implements ICurioRenderer {
     public static void registerModels(ModelEvent.RegisterAdditional event) {
         for (var renderer : values()) {
             event.register(renderer.model);
+            event.register(renderer.flawlessModel);
         }
     }
 
@@ -67,21 +77,32 @@ enum ChristmasCurioRenderer implements ICurioRenderer {
             return;
         }
 
-        var mesh = BakedModelRenderable.of(model);
+        var wearer = slot.entity();
+        boolean flawless = stack.getItem() instanceof IRelicItem relic
+                && relic.getRelicData(wearer, stack).isVisuallyFlawless();
+        var mesh = BakedModelRenderable.of(flawless ? flawlessModel : model);
         switch (this) {
-            case AMULET, BELT, SACK -> renderPart(humanoid.body, mesh, pose, buffers, light, partialTick);
-            case BOOTS -> {
-                renderPart(humanoid.leftLeg, mesh, pose, buffers, light, partialTick);
-                renderPart(humanoid.rightLeg, mesh, pose, buffers, light, partialTick);
+            case AMULET, BELT, SACK -> {
+                float offset = 0;
+                if (wearer.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof ArmorItem) {
+                    if (this == AMULET) offset = -1F / 16F;
+                    if (this == SACK) offset = 1F / 16F;
+                }
+                renderPart(humanoid.body, mesh, pose, buffers, light, partialTick, offset);
             }
-            case HAT -> renderPart(humanoid.head, mesh, pose, buffers, light, partialTick);
+            case BOOTS -> {
+                renderPart(humanoid.leftLeg, mesh, pose, buffers, light, partialTick, 0);
+                renderPart(humanoid.rightLeg, mesh, pose, buffers, light, partialTick, 0);
+            }
+            case HAT -> renderPart(humanoid.head, mesh, pose, buffers, light, partialTick, 0);
         }
     }
 
     private void renderPart(ModelPart part, BakedModelRenderable mesh, PoseStack pose,
-                            MultiBufferSource buffers, int light, float partialTick) {
+                            MultiBufferSource buffers, int light, float partialTick, float offset) {
         pose.pushPose();
         part.translateAndRotate(pose);
+        pose.translate(0, 0, offset);
         mesh.render(pose, buffers, RenderType::entityCutout, light, OverlayTexture.NO_OVERLAY, partialTick, modelContext);
         pose.popPose();
     }

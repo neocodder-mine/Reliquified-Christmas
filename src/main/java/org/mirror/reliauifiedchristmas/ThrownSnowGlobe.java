@@ -14,15 +14,17 @@ import net.minecraft.world.phys.HitResult;
 final class ThrownSnowGlobe extends ThrowableItemProjectile {
     private float damage;
     private int duration;
+    private boolean permafrost;
 
     ThrownSnowGlobe(EntityType<? extends ThrownSnowGlobe> type, Level level) {
         super(type, level);
     }
 
-    ThrownSnowGlobe(Level level, Player owner, float damage, int duration) {
+    ThrownSnowGlobe(Level level, Player owner, float damage, int duration, boolean permafrost) {
         super(ReliauifiedChristmas.THROWN_SNOW_GLOBE.get(), owner, level);
         this.damage = damage;
         this.duration = duration;
+        this.permafrost = permafrost;
     }
 
     @Override
@@ -38,7 +40,7 @@ final class ThrownSnowGlobe extends ThrowableItemProjectile {
             if (hit.getType() == HitResult.Type.BLOCK) {
                 level.playSound(null, impact.x, impact.y, impact.z, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS);
             }
-            level.addFreshEntity(new SnowCloud(level, impact, getOwner(), damage, duration));
+            level.addFreshEntity(new SnowCloud(level, impact, getOwner(), damage, duration, permafrost));
             discard();
         }
     }
@@ -48,6 +50,7 @@ final class ThrownSnowGlobe extends ThrowableItemProjectile {
         super.addAdditionalSaveData(tag);
         tag.putFloat("DamagePerSecond", damage);
         tag.putInt("Duration", duration);
+        tag.putBoolean("Permafrost", permafrost);
     }
 
     @Override
@@ -55,5 +58,6 @@ final class ThrownSnowGlobe extends ThrowableItemProjectile {
         super.readAdditionalSaveData(tag);
         damage = tag.getFloat("DamagePerSecond");
         duration = tag.getInt("Duration");
+        permafrost = tag.getBoolean("Permafrost");
     }
 }

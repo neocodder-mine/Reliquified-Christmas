@@ -1,5 +1,6 @@
 package org.mirror.reliauifiedchristmas;
 
+import com.mojang.serialization.Codec;
 import it.hurts.sskirillss.relics.api.scaling_models.ScalingModel;
 import it.hurts.sskirillss.relics.init.RelicsRegistries;
 import it.hurts.sskirillss.relics.items.relics.base.data.loot.LootEntry;
@@ -11,6 +12,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -34,6 +36,8 @@ public final class ReliauifiedChristmas {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MOD_ID);
     private static final DeferredRegister.DataComponents DATA_COMPONENTS =
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, MOD_ID);
+    static final Supplier<DataComponentType<Integer>> NICE_LIST_COUNT = DATA_COMPONENTS.registerComponentType(
+            "nice_list_count", builder -> builder.persistent(Codec.intRange(0, 4)).networkSynchronized(ByteBufCodecs.VAR_INT));
     static final Supplier<DataComponentType<SledSnowCharge>> SLED_SNOW_CHARGE = DATA_COMPONENTS.registerComponentType(
             "sled_snow_charge", builder -> builder.persistent(SledSnowCharge.CODEC));
     static final Supplier<DataComponentType<GingerbreadBeltState>> GINGERBREAD_BELT_STATE = DATA_COMPONENTS.registerComponentType(
@@ -45,6 +49,12 @@ public final class ReliauifiedChristmas {
             "candy_hit_times", () -> AttachmentType.<Map<UUID, Long>>builder(() -> new HashMap<>()).build());
     static final Supplier<AttachmentType<Long>> SNOW_GLOBE_COOLDOWN_END = ATTACHMENTS.register(
             "snow_globe_cooldown_end", () -> AttachmentType.builder(() -> 0L).sync(ByteBufCodecs.VAR_LONG).build());
+    static final Supplier<AttachmentType<NewYearHatItem.Feast>> FEAST = ATTACHMENTS.register(
+            "festive_feast", () -> AttachmentType.builder(() -> new NewYearHatItem.Feast(ItemStack.EMPTY, 0)).build());
+    static final Supplier<AttachmentType<Permafrost>> FROST = ATTACHMENTS.register(
+            "permafrost", () -> AttachmentType.builder(Permafrost::new).build());
+    static final Supplier<AttachmentType<Long>> ICE_UNTIL = ATTACHMENTS.register(
+            "ice_until", () -> AttachmentType.builder(() -> 0L).sync(ByteBufCodecs.VAR_LONG).build());
     static final Supplier<AttachmentType<GingerbreadBeltItem.AppliedShield>> GINGERBREAD_SHIELD = ATTACHMENTS.register(
             "gingerbread_shield", () -> AttachmentType.builder(() -> GingerbreadBeltItem.AppliedShield.EMPTY)
                     .serialize(GingerbreadBeltItem.AppliedShield.CODEC, shield -> shield.points() > 0).build());
@@ -101,6 +111,7 @@ public final class ReliauifiedChristmas {
         ITEMS.register(modBus);
         DATA_COMPONENTS.register(modBus);
         modBus.addListener(SledControlInput::register);
+        modBus.addListener(SantaGifts::registerWeights);
         ENTITIES.register(modBus);
         ATTACHMENTS.register(modBus);
         SCALING_MODELS.register(modBus);

@@ -12,12 +12,15 @@ import it.hurts.sskirillss.relics.items.relics.base.data.RelicAttributeModifier;
 import it.hurts.sskirillss.relics.items.relics.base.data.research.ResearchTemplate;
 import it.hurts.sskirillss.relics.utils.RelicStacks;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.PotionItem;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.item.alchemy.PotionContents;
@@ -25,6 +28,7 @@ import net.minecraft.world.item.alchemy.Potions;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import top.theillusivec4.curios.api.SlotContext;
 
 @EventBusSubscriber(modid = ReliauifiedChristmas.MOD_ID)
@@ -35,6 +39,9 @@ public final class NewYearHatItem extends WearableRelicItem {
     private static final String MINE = "mine";
     private static final String EAT = "eat";
     private static final String DRINK_POTION = "drink_potion";
+    private static final String FESTIVE_FEAST = "festive_feast";
+    private static final ResourceLocation FEAST_SPEED = ResourceLocation.fromNamespaceAndPath(
+            ReliauifiedChristmas.MOD_ID, FESTIVE_FEAST);
     private static final String HEAD_SLOT = "head";
 
     @Override
@@ -59,6 +66,7 @@ public final class NewYearHatItem extends WearableRelicItem {
                                         .build())
                                 .levelContribution(10)
                                 .levelContributionRankModifier(0.24)
+                                .rankModifier(2, FESTIVE_FEAST)
                                 .stat(bonus(MINING_SPEED, 0.22, 0.25, 0.50))
                                 .stat(bonus(CONSUMPTION_SPEED, 0.15, 0.20, 0.40))
                                 .experienceSources(ExperienceSourcesTemplate.builder()
@@ -113,14 +121,66 @@ public final class NewYearHatItem extends WearableRelicItem {
             return;
         }
 
+        var hat = equippedHat(player);
+        if (hat == null) {
+            return;
+        }
+
         ItemStack consumed = event.getItem();
+        int seconds;
         if (consumed.getItem() instanceof PotionItem && consumed.getUseAnimation() == UseAnim.DRINK) {
             var contents = consumed.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
-            if (!contents.is(Potions.WATER)) {
-                awardExperience(player, DRINK_POTION, 10);
+            if (contents.is(Potions.WATER)) {
+                return;
             }
-        } else if (consumed.getFoodProperties(player) != null) {
-            awardExperience(player, EAT, 2);
+            hat.addExperience(DRINK_POTION, 10);
+            seconds = 10;
+        } else {
+            var food = consumed.getFoodProperties(player);
+            if (food == null) {
+                return;
+            }
+            hat.addExperience(EAT, 2);
+            boolean treat = consumed.is(Items.COOKIE) || consumed.is(Items.PUMPKIN_PIE) || consumed.is(Items.SWEET_BERRIES);
+            seconds = treat ? 20 : 2 * Math.min(10, food.nutrition());
+        }
+
+        if (seconds > 0 && hat.rank(FESTIVE_FEAST)) {
+            long until = player.level().getGameTime() + 20L * seconds;
+            var current = player.getExistingDataOrNull(ReliauifiedChristmas.FEAST);
+            if (current == null || current.hat() != hat.stack() || current.until() < until) {
+                player.setData(ReliauifiedChristmas.FEAST, new Feast(hat.stack(), until));
+            }
+        }
+    }
+
+    record Feast(ItemStack hat, long until) {}
+
+    @SubscribeEvent
+    static void updateFeast(PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        var feast = player.getExistingDataOrNull(ReliauifiedChristmas.FEAST);
+        if (feast == null) {
+            return;
+        }
+
+        var speed = player.getAttribute(Attributes.BLOCK_BREAK_SPEED);
+        var hat = player.isAlive() && !player.isSpectator() && player.level().getGameTime() < feast.until()
+                ? equippedHat(player) : null;
+        if (hat == null || hat.stack() != feast.hat() || !hat.rank(FESTIVE_FEAST)) {
+            speed.removeModifier(FEAST_SPEED);
+            player.removeData(ReliauifiedChristmas.FEAST);
+            return;
+        }
+
+        // The hat already multiplies speed by (1 + bonus). The combined factor must be 1 + 2 * bonus.
+        double bonus = hat.stat(MINING_SPEED);
+        double extra = bonus / (1 + bonus);
+        var previous = speed.getModifier(FEAST_SPEED);
+        if (previous == null || previous.amount() != extra) {
+            speed.addOrUpdateTransientModifier(new AttributeModifier(FEAST_SPEED, extra, Operation.ADD_MULTIPLIED_TOTAL));
         }
     }
 

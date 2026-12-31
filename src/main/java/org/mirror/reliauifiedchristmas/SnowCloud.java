@@ -24,18 +24,20 @@ final class SnowCloud extends Entity {
     private UUID ownerId;
     private float damage;
     private int duration;
+    private boolean permafrost;
     private int age;
 
     SnowCloud(EntityType<? extends SnowCloud> type, Level level) {
         super(type, level);
     }
 
-    SnowCloud(ServerLevel level, Vec3 impact, Entity owner, float damage, int duration) {
+    SnowCloud(ServerLevel level, Vec3 impact, Entity owner, float damage, int duration, boolean permafrost) {
         this(ReliauifiedChristmas.SNOW_CLOUD.get(), level);
         setPos(impact.x, impact.y + HEIGHT, impact.z);
         ownerId = owner == null ? null : owner.getUUID();
         this.damage = damage;
         this.duration = duration;
+        this.permafrost = permafrost;
     }
 
     @Override
@@ -75,16 +77,19 @@ final class SnowCloud extends Entity {
             if (!target.isAlive() || target.getUUID().equals(ownerId) || !isUnderCloud(target)) {
                 continue;
             }
-            if (target instanceof Player player && (player.isCreative() || player.isSpectator())) {
+            if (target instanceof Player player && (player.isCreative() || player.isSpectator() || !owner.canHarmPlayer(player))) {
                 continue;
             }
             if (!TargetingUtils.canHarm(owner, target, ability)) {
                 continue;
             }
-            if (target.canFreeze()) {
+            if (target.canFreeze() && !Permafrost.encased(target)) {
                 // Outpace the vanilla thaw rate while the target remains under the cloud.
                 target.setTicksFrozen(Math.max(target.getTicksFrozen(),
                         Math.min(target.getTicksFrozen() + 4, target.getTicksRequiredToFreeze() + 2)));
+                if (permafrost) {
+                    Permafrost.chill(target);
+                }
             }
             if (source != null) {
                 target.hurt(source, damage);
@@ -121,6 +126,7 @@ final class SnowCloud extends Entity {
         }
         tag.putFloat("DamagePerSecond", damage);
         tag.putInt("Duration", duration);
+        tag.putBoolean("Permafrost", permafrost);
         tag.putInt("Age", age);
     }
 
@@ -129,6 +135,7 @@ final class SnowCloud extends Entity {
         ownerId = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
         damage = tag.getFloat("DamagePerSecond");
         duration = tag.getInt("Duration");
+        permafrost = tag.getBoolean("Permafrost");
         age = tag.getInt("Age");
     }
 }

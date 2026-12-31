@@ -23,6 +23,7 @@ final class SnowGlobeItem extends RelicItem {
     static final String ABILITY = "snow_cloud";
     private static final String DAMAGE = "damage";
     private static final String DURATION = "duration";
+    private static final String PERMAFROST = "permafrost";
     private static final String THROW = "throw";
 
     @Override
@@ -47,6 +48,7 @@ final class SnowGlobeItem extends RelicItem {
                                         .build())
                                 .levelContribution(10)
                                 .levelContributionRankModifier(0.24)
+                                .rankModifier(2, PERMAFROST)
                                 .targeting(AbilityTargetingTemplate.builder(SelectorType.HARMFUL).build())
                                 .stat(stat(DAMAGE, 2.7, 3, 20, ReliauifiedChristmas.SNOW_GLOBE_DAMAGE.get()))
                                 .stat(stat(DURATION, 4.5, 5, 30, ReliauifiedChristmas.SNOW_GLOBE_DURATION.get()))
@@ -70,7 +72,8 @@ final class SnowGlobeItem extends RelicItem {
 
         float damage = (float) ability.getStatData(DAMAGE).getValue();
         int duration = (int) Math.round(ability.getStatData(DURATION).getValue() * 20);
-        var projectile = new ThrownSnowGlobe(level, player, damage, duration);
+        boolean permafrost = ability.getRankModifierData(PERMAFROST).isEnabled();
+        var projectile = new ThrownSnowGlobe(level, player, damage, duration, permafrost);
         projectile.shootFromRotation(player, player.getXRot(), player.getYRot(), 0, 1.25F, 0.5F);
         if (!level.addFreshEntity(projectile)) {
             return InteractionResultHolder.fail(stack);

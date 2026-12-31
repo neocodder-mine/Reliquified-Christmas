@@ -1,0 +1,9 @@
+{
+  "values": {
+    "minecraft:zombie": 30,
+    "minecraft:skeleton": 25,
+    "minecraft:spider": 20,
+    "minecraft:stray": 15,
+    "minecraft:husk": 10
+  }
+}
